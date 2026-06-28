@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memento Markets · Tier-1 CFD Broker</title>
+<link rel="icon" href="https://memento-markets.com/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{
+  --bg:#080a0f;--surface:#0f1219;--surface2:#161b26;--surface3:#1d2433;--surface4:#252d3f;
+  --border:#1e2535;--border2:#2a3348;--gold:#c9a855;--gold2:#dfc06e;--gold-dim:rgba(201,168,85,.15);
+  --blue:#4d7cff;--red:#ef4444;--red-dim:rgba(239,68,68,.12);--green:#22c55e;--green-dim:rgba(34,197,94,.12);
+  --text:#eef1f7;--muted:#7a8499;--muted2:#a3adc2;--glass:rgba(15,18,25,.72);
+  --sidebar:220px;--topbar:52px;--status:28px;--font:'Inter',system-ui,sans-serif;
+  --shadow:0 8px 32px rgba(0,0,0,.45);--radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;line-height:1.45}
+button,input,select,textarea{font-family:inherit;font-size:13px}
+a{color:var(--gold);text-decoration:none}
+.hidden{display:none!important}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-4{gap:4px}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.text-muted{color:var(--muted)}.text-gold{color:var(--gold)}.text-green{color:var(--green)}.text-red{color:var(--red)}
+.text-sm{font-size:12px}.text-xs{font-size:11px}.font-600{font-weight:600}.font-700{font-weight:700}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* Splash & Auth */
+#splash{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 30% 20%,rgba(201,168,85,.08),transparent 50%),var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none;display:none}
+.splash-logo{width:72px;height:72px;margin-bottom:24px;animation:pulse 2s ease infinite}
+.splash-title{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+.splash-sub{color:var(--muted);font-size:14px;margin-bottom:32px}
+.splash-bar{width:200px;height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.splash-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));animation:load 2.2s ease forwards}
+@keyframes load{from{width:0}to{width:100%}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+#auth-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.auth-card{width:420px;max-width:94vw;background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:36px;box-shadow:var(--shadow)}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.auth-logo svg{width:40px;height:40px}
+.auth-logo span{font-size:22px;font-weight:800}
+.auth-tabs{display:flex;gap:4px;background:var(--surface2);border-radius:8px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:10px;border:none;background:transparent;color:var(--muted);border-radius:6px;cursor:pointer;font-weight:600;transition:.15s}
+.auth-tab.active{background:var(--gold-dim);color:var(--gold)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;color:var(--muted2);margin-bottom:6px;font-weight:500}
+.form-group input,.form-group select{width:100%;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;transition:.15s}
+.form-group input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:8px;border:none;cursor:pointer;font-weight:600;transition:.15s}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#b8943f);color:#0a0a0a}
+.btn-gold:hover{filter:brightness(1.08)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.btn-block{width:100%}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-green{background:var(--green);color:#041208}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;color:var(--muted2);padding:8px}
+.btn-ghost:hover{color:var(--text);background:var(--surface2)}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.demo-quick{margin-top:16px;padding:16px;background:var(--surface2);border:1px dashed var(--border2);border-radius:10px;text-align:center}
+.demo-quick p{font-size:12px;color:var(--muted);margin-bottom:10px}
+.twofa-step{text-align:center;padding:20px 0}
+.twofa-step .code-inputs{display:flex;gap:8px;justify-content:center;margin:20px 0}
+.twofa-step .code-inputs input{width:44px;height:52px;text-align:center;font-size:20px;font-weight:700;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text)}
+
+/* App Layout */
+#app{display:flex;height:100vh;width:100vw;overflow:hidden}
+.sidebar{width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:100}
+.sidebar-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar-head svg{width:32px;height:32px;flex-shrink:0}
+.sidebar-head .brand{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.sidebar-nav{flex:1;overflow-y:auto;padding:10px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;cursor:pointer;color:var(--muted2);border:none;background:transparent;width:100%;text-align:left;font-size:13px;font-weight:500;transition:.12s;margin-bottom:2px}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--gold-dim);color:var(--gold)}
+.nav-item.active svg{opacity:1;stroke:var(--gold)}
+.sidebar-foot{padding:12px;border-top:1px solid var(--border)}
+.account-toggle{display:flex;background:var(--surface2);border-radius:8px;padding:3px;gap:2px}
+.account-toggle button{flex:1;padding:7px;border:none;background:transparent;color:var(--muted);border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;transition:.12s}
+.account-toggle button.active-demo{background:rgba(77,124,255,.2);color:var(--blue)}
+.account-toggle button.active-live{background:rgba(34,197,94,.2);color:var(--green)}
+
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--topbar);background:var(--glass);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;z-index:50}
+.ticker-wrap{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 5%,black 95%,transparent)}
+.ticker{display:flex;gap:24px;animation:ticker 40s linear infinite;white-space:nowrap}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500}
+.ticker-item .sym{color:var(--muted2)}.ticker-item .up{color:var(--green)}.ticker-item .dn{color:var(--red)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.topbar-stats{display:flex;align-items:center;gap:16px;font-size:12px}
+.topbar-stat label{color:var(--muted);font-size:10px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.topbar-stat span{font-weight:700;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge-demo{background:rgba(77,124,255,.15);color:var(--blue);border:1px solid rgba(77,124,255,.3)}
+.badge-live{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.icon-btn{width:36px;height:36px;border-radius:8px;border:none;background:transparent;color:var(--muted2);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:.12s}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.icon-btn .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--surface)}
+.dropdown{position:absolute;top:calc(100% + 6px);right:0;min-width:260px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow);z-index:200;display:none;overflow:hidden}
+.dropdown.open{display:block}
+.dropdown-head{padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600;font-size:12px}
+.dropdown-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;font-size:13px;transition:.1s;border:none;background:transparent;color:var(--text);width:100%;text-align:left}
+.dropdown-item:hover{background:var(--surface3)}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:.1s}
+.notif-item:hover{background:var(--surface3)}
+.notif-item.unread{border-left:3px solid var(--gold)}
+.notif-item .nt{font-size:12px;font-weight:600;margin-bottom:2px}
+.notif-item .nb{font-size:11px;color:var(--muted)}
+.user-menu-btn{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;color:var(--text)}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8a6d2f);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0a0a0a}
+
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.view{display:none;flex:1;overflow:auto;padding:16px}
+.view.active{display:block}
+.statusbar{height:var(--status);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:20px;font-size:11px;color:var(--muted);flex-shrink:0}
+.statusbar .sep{width:1px;height:14px;background:var(--border)}
+.status-ok{color:var(--green)}.status-warn{color:var(--gold)}
+
+/* Cards & Grid */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:700}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:1400px){.grid-6{grid-template-columns:repeat(3,1fr)}.grid-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.grid-3,.grid-2{grid-template-columns:1fr}.sidebar{width:60px}.sidebar-head .brand,.nav-item span,.sidebar-foot{display:none}}
+
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-card .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.stat-card .value{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat-card .change{font-size:11px;margin-top:4px;font-weight:600}
+
+/* Tables */
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius)}
+table.data-table{width:100%;border-collapse:collapse;font-size:12px}
+table.data-table th{background:var(--surface2);padding:10px 12px;text-align:left;font-weight:600;color:var(--muted2);border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap;position:sticky;top:0;z-index:1}
+table.data-table th:hover{color:var(--gold)}
+table.data-table td{padding:9px 12px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+table.data-table tr:hover td{background:var(--surface2)}
+table.data-table tr:last-child td{border-bottom:none}
+.sort-icon{font-size:10px;margin-left:4px;opacity:.4}
+
+/* Trading Layout */
+.trading-layout{display:grid;grid-template-columns:220px 1fr 300px;grid-template-rows:1fr 180px;gap:8px;height:calc(100vh - var(--topbar) - var(--status) - 32px);min-height:500px}
+.trading-left{grid-row:1/3;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.trading-center{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.trading-right{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.trading-bottom{grid-column:2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;overflow:hidden}
+.watchlist{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.watchlist-search{padding:8px;border-bottom:1px solid var(--border)}
+.watchlist-search input{width:100%;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);outline:none}
+.watchlist-cats{display:flex;gap:4px;padding:8px;overflow-x:auto;border-bottom:1px solid var(--border)}
+.cat-btn{padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:11px;white-space:nowrap}
+.cat-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+.watchlist-items{flex:1;overflow-y:auto}
+.wl-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);transition:.1s}
+.wl-item:hover,.wl-item.active{background:var(--surface2)}
+.wl-item .wl-sym{font-weight:700;font-size:12px}
+.wl-item .wl-name{font-size:10px;color:var(--muted)}
+.wl-item .wl-price{font-weight:600;text-align:right;font-size:12px}
+.wl-item .wl-chg{font-size:10px;text-align:right}
+
+.chart-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:300px}
+.chart-toolbar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.chart-toolbar button,.tf-btn{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--muted2);cursor:pointer;font-size:11px;font-weight:600}
+.chart-toolbar button.active,.tf-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+#tv-chart{flex:1;min-height:200px}
+.chart-info{display:flex;gap:16px;padding:6px 12px;font-size:11px;border-top:1px solid var(--border);color:var(--muted2)}
+.chart-info span b{color:var(--text);margin-left:4px}
+
+.order-panel{overflow-y:auto}
+.order-panel .spread-box{display:flex;justify-content:space-between;padding:10px;background:var(--surface2);border-radius:8px;margin-bottom:12px}
+.spread-side{text-align:center;flex:1;cursor:pointer;padding:8px;border-radius:6px;transition:.12s}
+.spread-side:hover{background:var(--surface3)}
+.spread-side.bid{color:var(--red)}.spread-side.ask{color:var(--green)}
+.spread-side .price{font-size:18px;font-weight:800}
+.spread-side .lbl{font-size:10px;color:var(--muted);text-transform:uppercase}
+.order-tabs{display:flex;gap:2px;margin-bottom:12px;background:var(--surface2);border-radius:6px;padding:3px}
+.order-tabs button{flex:1;padding:7px;border:none;background:transparent;color:var(--muted);border-radius:4px;cursor:pointer;font-size:11px;font-weight:600}
+.order-tabs button.active{background:var(--surface3);color:var(--text)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.form-row label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
+.form-row input,.form-row select{width:100%;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text)}
+.leverage-slider{width:100%;margin:8px 0}
+.margin-info{font-size:11px;color:var(--muted);padding:8px;background:var(--surface2);border-radius:6px;margin-bottom:10px}
+.margin-info div{display:flex;justify-content:space-between;margin-bottom:3px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:12px}
+.toggle{width:40px;height:22px;background:var(--surface3);border-radius:11px;position:relative;cursor:pointer;border:1px solid var(--border);transition:.2s}
+.toggle.on{background:var(--gold-dim);border-color:var(--gold)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:var(--muted);border-radius:50%;transition:.2s}
+.toggle.on::after{left:20px;background:var(--gold)}
+
+.pos-tabs{display:flex;border-bottom:1px solid var(--border)}
+.pos-tab{padding:10px 16px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;border-bottom:2px solid transparent}
+.pos-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.pos-panel{overflow:auto;max-height:160px}
+.dom-ladder{font-size:11px;font-family:monospace}
+.dom-row{display:grid;grid-template-columns:1fr 60px 1fr;gap:4px;padding:2px 8px;position:relative}
+.dom-row .bar{position:absolute;top:0;bottom:0;opacity:.15}
+.dom-row.bid .bar{right:50%;background:var(--red)}.dom-row.ask .bar{left:50%;background:var(--green)}
+.tape-item{display:flex;justify-content:space-between;padding:4px 10px;font-size:11px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+.tape-item.buy{color:var(--green)}.tape-item.sell{color:var(--red)}
+
+/* Heatmap */
+.heatmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.heat-cell{padding:12px 8px;border-radius:8px;text-align:center;font-size:11px;font-weight:600;cursor:pointer;transition:transform .12s;border:1px solid transparent}
+.heat-cell:hover{transform:scale(1.03);border-color:var(--border2)}
+.heat-cell .hc-sym{font-size:12px;font-weight:800;margin-bottom:2px}
+.heat-cell .hc-chg{font-size:11px}
+
+/* Modals */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:5000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.2s}
+.modal-overlay.open{opacity:1;visibility:visible}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;width:480px;max-width:94vw;max-height:90vh;overflow:auto;box-shadow:var(--shadow);transform:translateY(12px);transition:.2s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-lg{width:640px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:16px;font-weight:700}
+.modal-close{width:32px;height:32px;border:none;background:var(--surface2);border-radius:8px;color:var(--muted);cursor:pointer;font-size:18px}
+.modal-body{padding:20px}
+.modal-foot{padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* Notification Panel */
+.notif-panel{position:fixed;top:0;right:-380px;width:380px;height:100vh;background:var(--surface);border-left:1px solid var(--border2);z-index:4000;transition:right .3s;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.notif-panel.open{right:0}
+.notif-panel-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-weight:700}
+
+/* Sentiment gauge */
+.sentiment-gauge{text-align:center;padding:16px}
+.gauge-ring{width:120px;height:120px;margin:0 auto 12px;position:relative}
+.gauge-ring svg{transform:rotate(-90deg)}
+.gauge-value{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+
+/* Copy trading cards */
+.trader-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:.15s}
+.trader-card:hover{border-color:var(--gold-dim)}
+.trader-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--surface3),var(--surface4));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;margin-bottom:10px}
+.trader-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;font-size:11px;text-align:center}
+.trader-stats .ts-val{font-weight:700;font-size:14px;display:block}
+
+/* Signal cards */
+.signal-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:var(--radius);padding:14px;margin-bottom:8px}
+.signal-card.buy{border-left-color:var(--green)}.signal-card.sell{border-left-color:var(--red)}
+.confidence-bar{height:4px;background:var(--surface3);border-radius:2px;margin-top:8px;overflow:hidden}
+.confidence-fill{height:100%;background:var(--gold);border-radius:2px}
+
+/* Calendar */
+.cal-event{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border);font-size:12px}
+.cal-event .time{font-weight:700;min-width:50px;font-variant-numeric:tabular-nums}
+.cal-event .flag{font-size:16px}
+.impact-high{color:var(--red);font-weight:700}.impact-med{color:var(--gold)}.impact-low{color:var(--muted)}
+
+/* Tools */
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.tool-card h4{font-size:14px;font-weight:700;margin-bottom:14px;color:var(--gold)}
+.tool-result{margin-top:12px;padding:12px;background:var(--surface2);border-radius:8px;font-size:13px;font-weight:600}
+
+/* Academy */
+.course-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:.15s;cursor:pointer}
+.course-card:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+.course-thumb{height:100px;background:linear-gradient(135deg,var(--surface3),var(--surface4));display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:var(--gold);opacity:.5}
+.course-body{padding:14px}
+.course-body h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.course-body p{font-size:12px;color:var(--muted)}
+
+/* FAQ */
+.faq-item{border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.faq-q{padding:14px 16px;cursor:pointer;font-weight:600;display:flex;justify-content:space-between;background:var(--surface)}
+.faq-a{padding:0 16px;max-height:0;overflow:hidden;transition:max-height .3s,padding .3s;color:var(--muted2);font-size:13px}
+.faq-item.open .faq-a{max-height:200px;padding:0 16px 14px}
+.faq-item.open .faq-q{color:var(--gold)}
+
+/* Chat widget */
+.chat-widget{border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;height:360px}
+.chat-head{padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);font-weight:600;display:flex;align-items:center;gap:8px}
+.chat-head .online{width:8px;height:8px;background:var(--green);border-radius:50%}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chat-msg{max-width:80%;padding:10px 14px;border-radius:12px;font-size:12px;line-height:1.4}
+.chat-msg.bot{background:var(--surface2);align-self:flex-start;border-bottom-left-radius:4px}
+.chat-msg.user{background:var(--gold-dim);align-self:flex-end;border-bottom-right-radius:4px}
+.chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
+.chat-input input{flex:1;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text)}
+
+/* Settings tabs */
+.settings-layout{display:grid;grid-template-columns:200px 1fr;gap:16px;height:calc(100vh - var(--topbar) - var(--status) - 32px)}
+.settings-nav{display:flex;flex-direction:column;gap:4px}
+.settings-nav button{padding:10px 14px;text-align:left;border:none;background:transparent;color:var(--muted2);border-radius:8px;cursor:pointer;font-size:13px}
+.settings-nav button.active{background:var(--gold-dim);color:var(--gold);font-weight:600}
+.settings-section{display:none}.settings-section.active{display:block}
+
+/* Alerts */
+.alert-item{display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--surface2)}
+
+/* Quick actions */
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap}
+.quick-actions button{padding:10px 16px}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filter-bar input,.filter-bar select{padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text)}
+
+/* Pie chart container */
+.chart-container{position:relative;height:220px}
+.spark-container{height:60px}
+
+/* Keyboard shortcuts table */
+.kbd{display:inline-block;padding:2px 8px;background:var(--surface3);border:1px solid var(--border2);border-radius:4px;font-size:11px;font-family:monospace}
+
+/* Extended premium polish */
+.sidebar{backdrop-filter:blur(16px);background:linear-gradient(180deg,var(--surface) 0%,rgba(15,18,25,.98) 100%)}
+.topbar{box-shadow:0 1px 0 rgba(201,168,85,.06)}
+.card{backdrop-filter:blur(8px);transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:var(--border2);box-shadow:0 4px 24px rgba(0,0,0,.2)}
+.stat-card{position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;background:radial-gradient(circle,rgba(201,168,85,.08),transparent 70%)}
+.welcome-card{background:linear-gradient(135deg,rgba(201,168,85,.12) 0%,var(--surface) 40%);border:1px solid rgba(201,168,85,.2);border-radius:var(--radius);padding:24px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.welcome-card h2{font-size:24px;font-weight:800;margin-bottom:4px}
+.welcome-card .wc-badge{padding:6px 14px;background:var(--gold-dim);border-radius:20px;font-size:11px;font-weight:700;color:var(--gold)}
+.market-overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
+.mo-item{padding:10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
+.mo-item .mo-label{font-size:10px;color:var(--muted);text-transform:uppercase}
+.mo-item .mo-val{font-size:14px;font-weight:700;margin-top:2px}
+.pos-tab-wrap{display:flex;align-items:center;border-bottom:1px solid var(--border)}
+.pos-panel-wrap .data-table td,.pos-panel-wrap .data-table th{padding:7px 10px;font-size:11px}
+#rsi-container{border-top:1px solid var(--border);background:var(--surface)}
+.rsi-label{font-size:10px;color:var(--muted);padding:4px 12px}
+.leverage-track{display:flex;align-items:center;gap:8px;margin:6px 0}
+.leverage-track input[type=range]{flex:1;accent-color:var(--gold)}
+.glass-panel{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border2)}
+.fade-in{animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.slide-in{animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.trading-layout .card{border-radius:8px}
+.order-panel .btn-green,.order-panel .btn-red{font-size:14px;padding:13px;font-weight:700;letter-spacing:.5px}
+.depth-header{display:grid;grid-template-columns:1fr 60px 1fr;padding:6px 8px;font-size:10px;color:var(--muted);border-bottom:1px solid var(--border);text-transform:uppercase}
+.inst-result{padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.inst-result:hover{background:var(--surface3)}
+.notif-panel-foot{padding:12px 20px;border-top:1px solid var(--border)}
+.reg-banner{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.reg-banner svg{width:12px;height:12px;opacity:.6}
+@media(max-width:1200px){.trading-layout{grid-template-columns:180px 1fr 260px}.trading-bottom{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.trading-layout{grid-template-columns:1fr;grid-template-rows:auto}.trading-left,.trading-right,.trading-bottom{grid-column:1;grid-row:auto}.topbar-stats{display:none}}
+
+
+/* Component library extended */
+.btn-xs{padding:4px 8px;font-size:10px}
+.chip{display:inline-flex;padding:4px 10px;border-radius:16px;font-size:10px;font-weight:600;background:var(--surface3);border:1px solid var(--border)}
+.chip-gold{background:var(--gold-dim);color:var(--gold);border-color:rgba(201,168,85,.3)}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.3}
+.tooltip{position:relative}
+.tooltip::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:4px 8px;background:var(--surface3);border:1px solid var(--border2);border-radius:4px;font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s}
+.tooltip:hover::after{opacity:1}
+.progress-bar{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));transition:width .3s}
+.tag{display:inline-block;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase}
+.tag-buy{background:var(--green-dim);color:var(--green)}
+.tag-sell{background:var(--red-dim);color:var(--red)}
+.overlay-loading{position:absolute;inset:0;background:rgba(8,10,15,.7);display:flex;align-items:center;justify-content:center;z-index:10}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.section-title{font-size:16px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:3px;height:18px;background:var(--gold);border-radius:2px}
+.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.info-row:last-child{border-bottom:none}
+.highlight-box{padding:14px;background:var(--gold-dim);border:1px solid rgba(201,168,85,.25);border-radius:8px;margin-bottom:12px}
+.risk-meter{display:flex;gap:4px;margin-top:8px}
+.risk-meter span{flex:1;height:6px;border-radius:3px;background:var(--surface3)}
+.risk-meter span.active-low{background:var(--green)}
+.risk-meter span.active-med{background:var(--gold)}
+.risk-meter span.active-high{background:var(--red)}
+
+/* ── MEMENTO BRAND (memento-markets.com) ── */
+:root{--mm-bg:#0b0d12;--mm-gold:#c9a855;--mm-gold2:#e8c97a}
+.brand-logo-img{height:36px;width:auto;object-fit:contain}
+.brand-logo-sm{height:28px;width:auto}
+.auth-split{display:flex;width:100%;max-width:1100px;min-height:580px;border-radius:20px;overflow:hidden;border:1px solid var(--border2);box-shadow:0 40px 100px rgba(0,0,0,.65)}
+.auth-hero{flex:1.15;position:relative;background:#0b0d12;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;padding:40px;overflow:hidden}
+.auth-hero-bg{position:absolute;inset:0;background:url('https://memento-markets.com/mem-og.jpg') center/cover no-repeat;transform:scale(1.02)}
+.auth-hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,13,18,.55) 0%,rgba(11,13,18,.92) 55%,rgba(11,13,18,.98) 100%)}
+.auth-hero-content{position:relative;z-index:2}
+.auth-hero .site-logo{width:52px;height:52px;margin-bottom:20px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.auth-hero h1{font-size:28px;font-weight:800;line-height:1.2;margin-bottom:10px;letter-spacing:-.3px}
+.auth-hero h1 em{font-style:normal;color:var(--gold)}
+.auth-hero .tagline{font-size:14px;color:var(--muted2);line-height:1.65;margin-bottom:24px;max-width:400px}
+.auth-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.auth-pill{padding:6px 12px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;background:rgba(201,168,85,.12);border:1px solid rgba(201,168,85,.25);color:var(--gold)}
+.auth-features-list{display:flex;flex-direction:column;gap:10px}
+.auth-feat-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted2)}
+.auth-feat-row svg{width:16px;height:16px;color:var(--gold);flex-shrink:0}
+.auth-form-panel{width:420px;flex-shrink:0;background:var(--surface);padding:40px 36px;display:flex;flex-direction:column;justify-content:center}
+#auth-screen{align-items:center;padding:24px;background:radial-gradient(ellipse at 70% 20%,rgba(201,168,85,.06),transparent 50%),var(--bg)}
+
+.splash-bg{position:absolute;inset:0;background:url('https://memento-markets.com/mem-og.jpg') center/cover no-repeat;opacity:.22}
+.splash-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(11,13,18,.4),rgba(11,13,18,.95))}
+#splash{position:relative;overflow:hidden}
+.splash-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.splash-logo-img{width:80px;height:80px;border-radius:18px;margin-bottom:20px;box-shadow:0 12px 40px rgba(201,168,85,.25);animation:pulse 2s ease infinite}
+.splash-powered{font-size:11px;color:var(--muted);margin-top:16px;letter-spacing:.3px}
+.splash-powered strong{color:var(--gold);font-weight:700}
+
+.home-hero{position:relative;border-radius:16px;overflow:hidden;margin-bottom:16px;border:1px solid rgba(201,168,85,.2);min-height:220px;display:flex;align-items:stretch}
+.home-hero-bg{position:absolute;inset:0;background:url('https://memento-markets.com/mem-og.jpg') center 30%/cover no-repeat}
+.home-hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,rgba(11,13,18,.97) 0%,rgba(11,13,18,.82) 45%,rgba(11,13,18,.55) 100%)}
+.home-hero-body{position:relative;z-index:2;padding:32px 36px;flex:1;display:flex;flex-direction:column;justify-content:center;max-width:620px}
+.home-hero-body h1{font-size:26px;font-weight:800;line-height:1.25;margin-bottom:8px}
+.home-hero-body h1 span{color:var(--gold)}
+.home-hero-body p{font-size:13px;color:var(--muted2);line-height:1.6;margin-bottom:16px}
+.home-hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.home-hero-stats{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:28px 32px;min-width:280px;background:rgba(15,18,25,.75);backdrop-filter:blur(16px);border-left:1px solid rgba(201,168,85,.15)}
+.home-stat-row{padding:10px 0;border-bottom:1px solid var(--border)}
+.home-stat-row:last-child{border-bottom:none}
+.home-stat-row label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:2px}
+.home-stat-row span{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.trust-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.trust-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 12px;text-align:center;transition:.15s}
+.trust-item:hover{border-color:rgba(201,168,85,.35);transform:translateY(-2px)}
+.trust-item svg{width:22px;height:22px;color:var(--gold);margin-bottom:8px}
+.trust-item .ti-title{font-size:11px;font-weight:700;margin-bottom:2px}
+.trust-item .ti-sub{font-size:9px;color:var(--muted);line-height:1.35}
+.platform-strip{display:flex;gap:12px;overflow-x:auto;padding:4px 0;margin-bottom:16px}
+.platform-card{flex:0 0 200px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:.15s}
+.platform-card:hover{border-color:var(--gold);background:var(--surface2)}
+.platform-card .pc-icon{font-size:22px;margin-bottom:8px}
+.platform-card .pc-title{font-size:12px;font-weight:700;margin-bottom:4px}
+.platform-card .pc-desc{font-size:10px;color:var(--muted);line-height:1.4}
+.live-session{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.4px;margin-bottom:12px}
+.live-session::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:liveBlink 1.2s infinite}
+@keyframes liveBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.sidebar-head .brand-wrap{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sidebar-head .brand-sub{font-size:9px;color:var(--muted);font-weight:500;letter-spacing:.2px}
+.topbar-brand{display:flex;align-items:center;gap:8px;padding-right:12px;border-right:1px solid var(--border);margin-right:4px;flex-shrink:0}
+.topbar-brand span{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1px}
+.topbar-brand small{display:block;font-size:8px;color:var(--muted);font-weight:500;letter-spacing:0}
+.section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+@media(max-width:900px){.auth-split{flex-direction:column;max-width:94vw}.auth-hero{min-height:200px;padding:24px}.auth-form-panel{width:100%}.home-hero{flex-direction:column}.home-hero-stats{min-width:100%;border-left:none;border-top:1px solid var(--border)}.trust-bar{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-bg"></div>
+  <div class="splash-inner">
+    <img class="splash-logo-img" src="https://memento-markets.com/logo.png" alt="Memento Markets">
+    <div class="splash-title">MEMENTO MARKETS</div>
+    <div class="splash-sub">Tier-1 CFD Broker · Forex · Indices · Crypto</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    <div class="splash-powered">Powered by <strong>Pure Markets</strong></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-screen" class="hidden">
+  <div class="auth-split">
+    <div class="auth-hero">
+      <div class="auth-hero-bg"></div>
+      <div class="auth-hero-content">
+        <img class="site-logo" src="https://memento-markets.com/logo.png" alt="Memento Markets">
+        <div class="auth-pills">
+          <span class="auth-pill">Book A · STP</span>
+          <span class="auth-pill">Tier-1 Liquidity</span>
+          <span class="auth-pill">Multi-License</span>
+        </div>
+        <h1>Your Network.<br><em>Better Conditions.</em><br>Tailor-Made System.</h1>
+        <p class="tagline">Broker CFD istituzionale con liquidità Tier-1, esecuzione STP, fondi segregati e condizioni su misura per reti di trading worldwide.</p>
+        <div class="auth-features-list">
+          <div class="auth-feat-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Forex, Indici, Commodity e Crypto CFD</div>
+          <div class="auth-feat-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Esecuzione Book A (STP) · Spread ECN</div>
+          <div class="auth-feat-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Conto demo €10.000 · Leva fino a 1:500</div>
+          <div class="auth-feat-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Regolamentazione multi-licenza · Fondi segregati</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-form-panel">
+      <div class="auth-logo" style="margin-bottom:20px">
+        <img src="https://memento-markets.com/logo.png" alt="" class="brand-logo-sm">
+        <span>Client Portal</span>
+      </div>
+    <div id="auth-login">
+      <div class="auth-tabs"><button class="auth-tab active" data-tab="login">Accedi</button><button class="auth-tab" data-tab="register">Registrati</button></div>
+      <div id="tab-login">
+        <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="nome@email.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+        <button class="btn btn-gold btn-block" id="btn-login">Accedi</button>
+        <div class="demo-quick"><p>Accesso rapido senza registrazione</p><button class="btn btn-outline btn-block" id="btn-demo-trader">Demo Trader — Inizia subito</button></div>
+      </div>
+      <div id="tab-register" class="hidden">
+        <div class="form-group"><label>Nome completo</label><input type="text" id="reg-name" placeholder="Mario Rossi"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="nome@email.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Min. 8 caratteri"></div>
+        <div class="form-group"><label>Paese</label><select id="reg-country"><option>Italia</option><option>Regno Unito</option><option>Germania</option><option>Francia</option><option>Spagna</option></select></div>
+        <button class="btn btn-gold btn-block" id="btn-register">Crea account</button>
+      </div>
+    </div>
+    <div id="auth-2fa" class="hidden">
+      <div class="twofa-step">
+        <h3 style="margin-bottom:8px">Verifica a due fattori</h3>
+        <p class="text-muted text-sm">Inserisci il codice a 6 cifre dalla tua app di autenticazione</p>
+        <div class="code-inputs"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
+        <button class="btn btn-gold btn-block" id="btn-2fa-verify">Verifica</button>
+        <button class="btn btn-ghost btn-block" id="btn-2fa-skip" style="margin-top:8px">Salta (demo)</button>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <img src="https://memento-markets.com/logo.png" alt="Memento" class="brand-logo-sm" style="border-radius:8px">
+      <div class="brand-wrap">
+        <span class="brand">Memento Markets</span>
+        <span class="brand-sub">Powered by Pure Markets</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-foot"><div class="account-toggle"><button id="toggle-demo" class="active-demo">Demo</button><button id="toggle-live">Live</button></div></div>
+  </aside>
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="https://memento-markets.com/logo.png" alt="" style="height:24px;border-radius:6px">
+        <div><span>MEMENTO</span><small>Tier-1 CFD · Book A STP</small></div>
+      </div>
+      <div class="ticker-wrap"><div class="ticker" id="live-ticker"></div></div>
+      <span class="badge badge-demo" id="account-badge">Demo</span>
+      <div class="topbar-stats">
+        <div class="topbar-stat"><label>Saldo</label><span id="tb-balance">€10.000,00</span></div>
+        <div class="topbar-stat"><label>Equity</label><span id="tb-equity">€10.000,00</span></div>
+        <div class="topbar-stat"><label>Margine</label><span id="tb-margin">€0,00</span></div>
+      </div>
+      <button class="btn btn-sm btn-gold" id="btn-deposit">Deposita</button>
+      <button class="btn btn-sm btn-outline" id="btn-withdraw">Preleva</button>
+      <div style="position:relative">
+        <button class="icon-btn" id="btn-notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="dot" id="notif-dot"></span></button>
+        <div class="dropdown" id="notif-dropdown"><div class="dropdown-head">Notifiche recenti</div><div id="notif-dropdown-list"></div></div>
+      </div>
+      <div style="position:relative">
+        <button class="user-menu-btn" id="user-menu-btn"><div class="user-avatar" id="user-avatar">MT</div><span id="user-name-short">Trader</span></button>
+        <div class="dropdown" id="user-dropdown">
+          <button class="dropdown-item" id="menu-profile">Profilo</button>
+          <button class="dropdown-item" id="menu-kyc">Verifica KYC</button>
+          <button class="dropdown-item" id="menu-shortcuts">Scorciatoie (?)</button>
+          <button class="dropdown-item" id="menu-logout">Esci</button>
+        </div>
+      </div>
+    </header>
+    <div class="content">
+      <div class="view active" id="view-dashboard"></div>
+      <div class="view" id="view-trading"></div>
+      <div class="view" id="view-markets"></div>
+      <div class="view" id="view-portfolio"></div>
+      <div class="view" id="view-history"></div>
+      <div class="view" id="view-copy"></div>
+      <div class="view" id="view-signals"></div>
+      <div class="view" id="view-calendar"></div>
+      <div class="view" id="view-tools"></div>
+      <div class="view" id="view-academy"></div>
+      <div class="view" id="view-alerts"></div>
+      <div class="view" id="view-support"></div>
+      <div class="view" id="view-settings"></div>
+    </div>
+    <footer class="statusbar">
+      <span id="sb-time">UTC --:--:--</span><span class="sep"></span>
+      <span class="status-ok" id="sb-conn">● Connesso</span><span class="sep"></span>
+      <span>Latency: <span id="sb-latency">--</span> ms</span><span class="sep"></span>
+      <span>Multi-license · Fondi segregati · Book A STP</span><span class="sep"></span>
+      <a href="https://memento-markets.com/" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600">memento-markets.com</a><span class="sep"></span>
+      <span>v2.5.0 Pro</span>
+    </footer>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-panel-head"><span>Tutte le notifiche</span><button class="icon-btn modal-close" id="close-notif-panel">&times;</button></div>
+  <div id="notif-panel-list" style="flex:1;overflow-y:auto"></div>
+  <div class="notif-panel-foot"><button class="btn btn-outline btn-sm btn-block" onclick="state.notifications.forEach(n=>n.read=true);saveState();document.getElementById('notif-dot').style.display='none';renderNotifDropdown()">Segna tutte come lette</button></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-deposit"><div class="modal"><div class="modal-head"><h3>Deposita fondi</h3><button class="modal-close" data-close>&times;</button></div><div class="modal-body">
+  <div class="form-group"><label>Importo (EUR)</label><input type="number" id="dep-amount" value="1000" min="10"></div>
+  <div class="form-group"><label>Metodo</label><select id="dep-method"><option>Carta di credito</option><option>Bonifico SEPA</option><option>PayPal</option><option>Criptovalute</option></select></div>
+</div><div class="modal-foot"><button class="btn btn-outline" data-close>Annulla</button><button class="btn btn-gold" id="confirm-deposit">Deposita</button></div></div></div>
+
+<div class="modal-overlay" id="modal-withdraw"><div class="modal"><div class="modal-head"><h3>Preleva fondi</h3><button class="modal-close" data-close>&times;</button></div><div class="modal-body">
+  <div class="form-group"><label>Importo (EUR)</label><input type="number" id="wd-amount" value="500" min="10"></div>
+  <div class="form-group"><label>Conto bancario</label><select><option>IT** **** **** 4521</option></select></div>
+  <p class="text-sm text-muted">Saldo disponibile: <span id="wd-available">€0</span></p>
+</div><div class="modal-foot"><button class="btn btn-outline" data-close>Annulla</button><button class="btn btn-gold" id="confirm-withdraw">Preleva</button></div></div></div>
+
+<div class="modal-overlay" id="modal-profile"><div class="modal"><div class="modal-head"><h3>Profilo utente</h3><button class="modal-close" data-close>&times;</button></div><div class="modal-body">
+  <div class="form-group"><label>Nome</label><input type="text" id="prof-name"></div>
+  <div class="form-group"><label>Email</label><input type="email" id="prof-email"></div>
+  <div class="form-group"><label>Telefono</label><input type="tel" id="prof-phone" placeholder="+39 ..."></div>
+</div><div class="modal-foot"><button class="btn btn-outline" data-close>Annulla</button><button class="btn btn-gold" id="save-profile">Salva</button></div></div></div>
+
+<div class="modal-overlay" id="modal-kyc"><div class="modal modal-lg"><div class="modal-head"><h3>Verifica identità (KYC)</h3><button class="modal-close" data-close>&times;</button></div><div class="modal-body">
+  <p class="text-muted text-sm" style="margin-bottom:16px">Completa la verifica per accedere al conto Live e prelevare fondi.</p>
+  <div class="form-group"><label>Documento d'identità</label><input type="file" accept="image/*,.pdf"></div>
+  <div class="form-group"><label>Prova di residenza</label><input type="file" accept="image/*,.pdf"></div>
+  <div class="form-group"><label>Selfie con documento</label><input type="file" accept="image/*"></div>
+  <p class="text-sm text-gold">Stato: <span id="kyc-status">Non verificato</span></p>
+</div><div class="modal-foot"><button class="btn btn-outline" data-close>Chiudi</button><button class="btn btn-gold" id="submit-kyc">Invia documenti</button></div></div></div>
+
+<div class="modal-overlay" id="modal-order-confirm"><div class="modal"><div class="modal-head"><h3>Conferma ordine</h3><button class="modal-close" data-close>&times;</button></div><div class="modal-body" id="order-confirm-body"></div><div class="modal-foot"><button class="btn btn-outline" data-close>Annulla</button><button class="btn btn-gold" id="confirm-order-btn">Conferma ordine</button></div></div></div>
+
+<div class="modal-overlay" id="modal-close-all"><div class="modal"><div class="modal-head"><h3>Chiudi tutte le posizioni</h3><button class="modal-close" data-close>&times;</button></div><div class="modal-body"><p>Sei sicuro di voler chiudere tutte le <strong id="close-all-count">0</strong> posizioni aperte al prezzo di mercato?</p></div><div class="modal-foot"><button class="btn btn-outline" data-close>Annulla</button><button class="btn btn-red" id="confirm-close-all">Chiudi tutto</button></div></div></div>
+
+<div class="modal-overlay" id="modal-add-instrument"><div class="modal"><div class="modal-head"><h3>Aggiungi strumento</h3><button class="modal-close" data-close>&times;</button></div><div class="modal-body">
+  <div class="form-group"><label>Cerca</label><input type="text" id="add-inst-search" placeholder="EUR/USD, BTC..."></div>
+  <div id="add-inst-results" style="max-height:240px;overflow-y:auto"></div>
+</div></div></div>
+
+<div class="modal-overlay" id="modal-shortcuts"><div class="modal modal-lg"><div class="modal-head"><h3>Scorciatoie da tastiera</h3><button class="modal-close" data-close>&times;</button></div><div class="modal-body">
+  <table class="data-table"><tr><td><span class="kbd">B</span></td><td>Acquista al mercato</td></tr><tr><td><span class="kbd">S</span></td><td>Vendi al mercato</td></tr><tr><td><span class="kbd">1-9</span></td><td>Cambia timeframe</td></tr><tr><td><span class="kbd">W</span></td><td>Watchlist</td></tr><tr><td><span class="kbd">D</span></td><td>Dashboard</td></tr><tr><td><span class="kbd">?</span></td><td>Scorciatoie</td></tr><tr><td><span class="kbd">Esc</span></td><td>Chiudi modale</td></tr></table>
+</div></div></div>
+
+<script>
+/* Memento Markets Module: Authentication — Institutional trading platform component */
+/* Memento Markets Module: SessionManager — Institutional trading platform component */
+/* Memento Markets Module: PriceFeed — Institutional trading platform component */
+/* Memento Markets Module: CoinGeckoAdapter — Institutional trading platform component */
+/* Memento Markets Module: FrankfurterAdapter — Institutional trading platform component */
+/* Memento Markets Module: IndexSimulator — Institutional trading platform component */
+/* Memento Markets Module: TradingEngine — Institutional trading platform component */
+/* Memento Markets Module: OrderManager — Institutional trading platform component */
+/* Memento Markets Module: PositionManager — Institutional trading platform component */
+/* Memento Markets Module: MarginCalculator — Institutional trading platform component */
+/* Memento Markets Module: RiskManager — Institutional trading platform component */
+/* Memento Markets Module: ChartEngine — Institutional trading platform component */
+/* Memento Markets Module: LightweightChartsAdapter — Institutional trading platform component */
+/* Memento Markets Module: IndicatorEngine — Institutional trading platform component */
+/* Memento Markets Module: WatchlistManager — Institutional trading platform component */
+/* Memento Markets Module: PortfolioAnalytics — Institutional trading platform component */
+/* Memento Markets Module: PerformanceMetrics — Institutional trading platform component */
+/* Memento Markets Module: CopyTrading — Institutional trading platform component */
+/* Memento Markets Module: SignalFeed — Institutional trading platform component */
+/* Memento Markets Module: EconomicCalendar — Institutional trading platform component */
+/* Memento Markets Module: ToolsCalculator — Institutional trading platform component */
+/* Memento Markets Module: AlertManager — Institutional trading platform component */
+/* Memento Markets Module: NotificationService — Institutional trading platform component */
+/* Memento Markets Module: KYCModule — Institutional trading platform component */
+/* Memento Markets Module: SettingsManager — Institutional trading platform component */
+/* Memento Markets Module: LocalStoragePersistence — Institutional trading platform component */
+/* Memento Markets Module: KeyboardShortcuts — Institutional trading platform component */
+/* Memento Markets Module: DOMRenderer — Institutional trading platform component */
+/* Memento Markets Module: TapeEngine — Institutional trading platform component */
+/* Memento Markets Module: DepthOfMarket — Institutional trading platform component */
+/* Memento Markets Module: NewsFeed — Institutional trading platform component */
+/* Memento Markets Module: AcademyContent — Institutional trading platform component */
+/* Memento Markets Module: SupportChat — Institutional trading platform component */
+/* Memento Markets Module: ExportService — Institutional trading platform component */
+/* Memento Markets Module: ResponsiveLayout — Institutional trading platform component */
+
+
+'use strict';
+const STORAGE_KEY = 'mementoMarkets_v2';
+const fmt = (n,d=2) => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0);
+const fmtNum = (n,d=2) => new Intl.NumberFormat('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0);
+const fmtPct = (n) => (n>=0?'+':'')+fmtNum(n,2)+'%';
+const uid = () => Math.random().toString(36).slice(2,10);
+const now = () => Date.now();
+const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
+
+const HELP_TRADING = `Il pannello trading consente di aprire posizioni long e short con leva fino a 1:500. Utilizza stop loss e take profit per gestire il rischio.`;
+const HELP_MARGIN = `Il margine è il capitale richiesto per mantenere una posizione aperta. Margine libero = Equity - Margine utilizzato.`;
+const HELP_LEVERAGE = `La leva amplifica sia i profitti che le perdite. Una leva 1:100 significa controllare €100.000 con €1.000 di margine.`;
+const HELP_SPREAD = `Lo spread è la differenza tra prezzo bid (vendita) e ask (acquisto). Costo implicito di ogni operazione.`;
+const HELP_SWAP = `Lo swap è l'interesse overnight applicato alle posizioni aperte oltre le 22:00 GMT.`;
+const HELP_SL = `Stop Loss: ordine automatico per limitare le perdite chiudendo la posizione a un prezzo predeterminato.`;
+const HELP_TP = `Take Profit: ordine automatico per realizzare profitti chiudendo a un prezzo target.`;
+const HELP_TRAILING = `Trailing Stop: stop loss dinamico che segue il prezzo favorevole mantenendo una distanza fissa.`;
+const HELP_DEMO = `Il conto demo utilizza fondi virtuali. Ideale per testare strategie senza rischio finanziario.`;
+const HELP_LIVE = `Il conto live utilizza fondi reali. Richiede verifica KYC completata.`;
+const HELP_KYC = `Know Your Customer: procedura obbligatoria di verifica identità per conformità normativa FCA/CySEC.`;
+const HELP_COPY = `Copy trading replica automaticamente le operazioni di trader selezionati proporzionalmente al tuo capitale.`;
+const HELP_SIGNALS = `I segnali sono suggerimenti analitici, non consulenza finanziaria. Valuta sempre il tuo profilo di rischio.`;
+const HELP_PIP = `Un pip (percentage in point) è l'unità minima di variazione per le coppie forex, tipicamente 0.0001.`;
+const HELP_LOT = `Un lotto standard forex = 100.000 unità della valuta base. Mini lot = 0.1, micro lot = 0.01.`;
+const HELP_EQUITY = `Equity = Saldo + P/L flottante di tutte le posizioni aperte. Rappresenta il valore reale del conto.`;
+const HELP_DRAWDOWN = `Drawdown massimo: calo percentuale dal picco di equity. Metrica chiave del rischio strategia.`;
+const HELP_SHARPE = `Indice Sharpe: rendimento aggiustato per il rischio. Valori > 1 considerati buoni.`;
+const HELP_HEATMAP = `La heatmap visualizza performance per strumento con codice colore: verde = rialzo, rosso = ribasso.`;
+const HELP_DOM = `Depth of Market mostra liquidità disponibile ai vari livelli di prezzo bid e ask.`;
+const HELP_TAPE = `Time & Sales registra ogni transazione eseguita con timestamp, prezzo e direzione.`;
+const HELP_ONECLICK = `One-click trading esegue ordini immediatamente senza conferma. Solo per trader esperti.`;
+const HELP_ALERTS = `Gli avvisi di prezzo inviano notifiche quando un strumento raggiunge un livello specificato.`;
+const HELP_EXPORT = `Esporta lo storico operazioni in CSV per analisi esterne o dichiarazioni fiscali.`;
+const HELP_ACADEMY = `Memento Academy offre corsi gratuiti su forex, analisi tecnica e gestione del rischio.`;
+const HELP_SUPPORT = `Supporto clienti disponibile 24/5 via live chat. Tempo medio risposta: 2 minuti.`;
+const HELP_2FA = `Autenticazione a due fattori aggiunge un livello di sicurezza al tuo account.`;
+const HELP_REGULATION = `Memento Markets Ltd è regolamentata FCA (UK) e CySEC (Cipro). I fondi clienti segregati.`;
+const NAV_ITEMS = [
+  {id:'dashboard',label:'Home',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'},
+  {id:'trading',label:'Trading',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>'},
+  {id:'markets',label:'Mercati',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'},
+  {id:'portfolio',label:'Portafoglio',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>'},
+  {id:'history',label:'Storico',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'},
+  {id:'copy',label:'Copy Trading',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>'},
+  {id:'signals',label:'Segnali',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'},
+  {id:'calendar',label:'Calendario Eco.',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'},
+  {id:'tools',label:'Strumenti',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'},
+  {id:'academy',label:'Academy',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'},
+  {id:'alerts',label:'Avvisi',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'},
+  {id:'support',label:'Supporto',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'},
+  {id:'settings',label:'Impostazioni',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'}
+];
+
+const INSTRUMENTS = [
+  {sym:'EUR/USD',name:'Euro / Dollaro',cat:'Forex',type:'forex',base:'EUR',quote:'USD',pip:0.0001,contract:100000,maxLev:500,swap:-2.1},
+  {sym:'GBP/USD',name:'Sterlina / Dollaro',cat:'Forex',type:'forex',base:'GBP',quote:'USD',pip:0.0001,contract:100000,maxLev:500,swap:-1.8},
+  {sym:'USD/JPY',name:'Dollaro / Yen',cat:'Forex',type:'forex',base:'USD',quote:'JPY',pip:0.01,contract:100000,maxLev:500,swap:0.5},
+  {sym:'AUD/USD',name:'Dollaro australiano',cat:'Forex',type:'forex',base:'AUD',quote:'USD',pip:0.0001,contract:100000,maxLev:500,swap:-1.2},
+  {sym:'USD/CHF',name:'Dollaro / Franco',cat:'Forex',type:'forex',base:'USD',quote:'CHF',pip:0.0001,contract:100000,maxLev:500,swap:1.1},
+  {sym:'EUR/GBP',name:'Euro / Sterlina',cat:'Forex',type:'forex',base:'EUR',quote:'GBP',pip:0.0001,contract:100000,maxLev:200,swap:-0.8},
+  {sym:'BTC/USD',name:'Bitcoin',cat:'Crypto',type:'crypto',cgId:'bitcoin',pip:0.01,contract:1,maxLev:100,swap:0},
+  {sym:'ETH/USD',name:'Ethereum',cat:'Crypto',type:'crypto',cgId:'ethereum',pip:0.01,contract:1,maxLev:100,swap:0},
+  {sym:'SOL/USD',name:'Solana',cat:'Crypto',type:'crypto',cgId:'solana',pip:0.001,contract:1,maxLev:50,swap:0},
+  {sym:'XRP/USD',name:'Ripple',cat:'Crypto',type:'crypto',cgId:'ripple',pip:0.0001,contract:1,maxLev:50,swap:0},
+  {sym:'XAU/USD',name:'Oro',cat:'Commodities',type:'gold',cgId:'pax-gold',pip:0.01,contract:1,maxLev:200,swap:-3.5},
+  {sym:'US500',name:'S&P 500',cat:'Indici',type:'index',seed:5842,pip:0.1,contract:1,maxLev:200,swap:-1.0},
+  {sym:'US30',name:'Dow Jones',cat:'Indici',type:'index',seed:42850,pip:1,contract:1,maxLev:200,swap:-0.8},
+  {sym:'NAS100',name:'Nasdaq 100',cat:'Indici',type:'index',seed:21450,pip:0.1,contract:1,maxLev:200,swap:-1.2},
+  {sym:'DE40',name:'DAX 40',cat:'Indici',type:'index',seed:19820,pip:0.1,contract:1,maxLev:200,swap:-0.6},
+  {sym:'UK100',name:'FTSE 100',cat:'Indici',type:'index',seed:8720,pip:0.1,contract:1,maxLev:200,swap:-0.5},
+  {sym:'USD/CAD',name:'Dollaro / Dollaro canadese',cat:'Forex',type:'forex',base:'USD',quote:'CAD',pip:0.0001,contract:100000,maxLev:500,swap:0.3},
+  {sym:'NZD/USD',name:'Dollaro neozelandese',cat:'Forex',type:'forex',base:'NZD',quote:'USD',pip:0.0001,contract:100000,maxLev:500,swap:-1.5},
+  {sym:'BNB/USD',name:'BNB',cat:'Crypto',type:'crypto',cgId:'binancecoin',pip:0.01,contract:1,maxLev:50,swap:0},
+  {sym:'ADA/USD',name:'Cardano',cat:'Crypto',type:'crypto',cgId:'cardano',pip:0.0001,contract:1,maxLev:50,swap:0},
+  {sym:'XAG/USD',name:'Argento',cat:'Commodities',type:'gold',cgId:'kinesis-silver',pip:0.001,contract:1,maxLev:100,swap:-2.0},
+  {sym:'JP225',name:'Nikkei 225',cat:'Indici',type:'index',seed:39850,pip:1,contract:1,maxLev:100,swap:-0.4},
+];
+
+let state = loadState();
+let selectedSymbol = 'EUR/USD';
+let chartInstance = null;
+let candleSeries = null;
+let volumeSeries = null;
+let ma20Series = null;
+let ma50Series = null;
+let rsiChart = null;
+let pendingOrder = null;
+let charts = {};
+let latencyMs = 24;
+let tapeItems = [];
+let domData = {bids:[],asks:[]};
+
+function defaultState(){
+  return {
+    user:null, loggedIn:false, accountType:'demo',
+    demo:{balance:10000,equity:10000,margin:0,positions:[],pending:[],history:[],equityHistory:[]},
+    live:{balance:0,equity:0,margin:0,positions:[],pending:[],history:[],equityHistory:[]},
+    watchlist:['EUR/USD','GBP/USD','BTC/USD','ETH/USD','XAU/USD','US500'],
+    prices:{}, candles:{}, settings:{
+      oneClick:false,confirmOrders:true,leverage:100,chartType:'candlestick',timeframe:'15m',
+      theme:'dark',notifications:true,emailAlerts:true,soundAlerts:false,twoFA:false
+    },
+    alerts:[], notifications:[], kycStatus:'non_verificato',
+    profile:{name:'Demo Trader',email:'demo@memento.markets',phone:''},
+    currentView:'dashboard', wlCategory:'Tutti', marketsSort:{col:'sym',dir:1}, histFilter:'', histSearch:'', mktSearch:'', showIndicators:{ma20:true,ma50:true,rsi:false,vol:true}
+  };
+}
+
+function loadState(){
+  try{const s=localStorage.getItem(STORAGE_KEY);if(s)return {...defaultState(),...JSON.parse(s)};}catch(e){}
+  return defaultState();
+}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function acct(){return state.accountType==='live'?state.live:state.demo;}
+
+function initPrices(){
+  INSTRUMENTS.forEach(i=>{
+    if(!state.prices[i.sym]){
+      const base = i.type==='index'?i.seed:(i.type==='forex'?1.08:i.type==='gold'?2650:65000);
+      state.prices[i.sym]={bid:base,ask:base*1.0002,prev:base,change:0,high:base*1.002,low:base*0.998,volume:0};
+    }
+    if(!state.candles[i.sym]) state.candles[i.sym]=genCandles(state.prices[i.sym].bid,120);
+  });
+}
+
+function genCandles(base,n){
+  const out=[]; let p=base; const nowSec=Math.floor(Date.now()/1000);
+  for(let i=n;i>=0;i--){
+    const t=nowSec-i*900; const o=p;
+    const ch=(Math.random()-.5)*p*0.002; p=Math.max(p*0.5,p+ch);
+    const h=Math.max(o,p)+Math.random()*p*0.001; const l=Math.min(o,p)-Math.random()*p*0.001;
+    out.push({time:t,open:o,high:h,low:l,close:p,volume:Math.floor(Math.random()*5000+500)});
+  }
+  return out;
+}
+
+function spread(sym){const p=state.prices[sym];if(!p)return 0;return p.ask-p.bid;}
+function mid(sym){const p=state.prices[sym];return p?(p.bid+p.ask)/2:0;}
+
+function calcMargin(sym,lots,lev){
+  const inst=INSTRUMENTS.find(i=>i.sym===sym); if(!inst)return 0;
+  const price=mid(sym); let notional;
+  if(inst.type==='forex') notional=lots*inst.contract*price;
+  else notional=lots*price*inst.contract;
+  return notional/lev;
+}
+
+function calcPnL(pos){
+  const inst=INSTRUMENTS.find(i=>i.sym===pos.sym); const p=state.prices[pos.sym]; if(!p||!inst)return 0;
+  const cp=pos.side==='buy'?p.bid:p.ask; const diff=pos.side==='buy'?(cp-pos.openPrice):(pos.openPrice-cp);
+  if(inst.type==='forex') return diff*pos.lots*inst.contract;
+  return diff*pos.lots*inst.contract;
+}
+
+function updateAccount(){
+  const a=acct(); let margin=0, upl=0;
+  a.positions.forEach(p=>{margin+=p.margin; upl+=calcPnL(p);});
+  a.margin=margin; a.equity=a.balance+upl;
+  if(!a.equityHistory)a.equityHistory=[];
+  const nowTs=Date.now();
+  if(!a.equityHistory.length||nowTs-a.equityHistory[a.equityHistory.length-1].t>60000){a.equityHistory.push({t:nowTs,v:a.equity});if(a.equityHistory.length>500)a.equityHistory.shift();}
+  a.pending.forEach(o=>{if(o.type==='limit'||o.type==='stop'){/* reserved */}});
+  saveState(); updateTopbar();
+}
+
+function updateTopbar(){
+  const a=acct();
+  document.getElementById('tb-balance').textContent=fmt(a.balance);
+  document.getElementById('tb-equity').textContent=fmt(a.equity);
+  document.getElementById('tb-margin').textContent=fmt(a.margin);
+  const badge=document.getElementById('account-badge');
+  badge.textContent=state.accountType==='demo'?'Demo':'Live';
+  badge.className='badge '+(state.accountType==='demo'?'badge-demo':'badge-live');
+  document.getElementById('toggle-demo').className=state.accountType==='demo'?'active-demo':'';
+  document.getElementById('toggle-live').className=state.accountType==='live'?'active-live':'';
+}
+
+function addNotification(title,body,type='info'){
+  state.notifications.unshift({id:uid(),title,body,time:new Date().toISOString(),read:false,type});
+  if(state.notifications.length>50) state.notifications.pop();
+  saveState(); renderNotifDropdown();
+  document.getElementById('notif-dot').style.display=state.notifications.some(n=>!n.read)?'block':'none';
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function closeAllModals(){document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));}
+
+function navigate(view){
+  state.currentView=view; saveState();
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+  renderView(view);
+}
+
+function renderSidebar(){
+  document.getElementById('sidebar-nav').innerHTML=NAV_ITEMS.map(n=>
+    `<button class="nav-item${state.currentView===n.id?' active':''}" data-view="${n.id}">${n.icon}<span>${n.label}</span></button>`
+  ).join('');
+  document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
+}
+
+async function fetchPrices(){
+  const t0=performance.now();
+  try{
+    const cryptoIds=INSTRUMENTS.filter(i=>i.type==='crypto'||i.type==='gold').map(i=>i.cgId).join(',');
+    if(cryptoIds){
+      const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+cryptoIds+'&vs_currencies=usd&include_24hr_change=true');
+      if(r.ok){const d=await r.json();
+        INSTRUMENTS.filter(i=>i.cgId&&d[i.cgId]).forEach(i=>{
+          const usd=d[i.cgId].usd; const ch=d[i.cgId].usd_24h_change||0;
+          const spr=usd*0.0003; updatePrice(i.sym,usd-spr/2,usd+spr/2,ch);
+        });
+      }
+    }
+    const r2=await fetch('https://api.frankfurter.app/latest?from=USD');
+    if(r2.ok){const d=await r2.json(); const rates=d.rates;
+      if(rates.EUR){const eurusd=1/rates.EUR; updatePrice('EUR/USD',eurusd*0.9999,eurusd*1.0001,0);}
+      if(rates.GBP){const gbpusd=1/rates.GBP; updatePrice('GBP/USD',gbpusd*0.9999,gbpusd*1.0001,0);}
+      if(rates.JPY){const usdjpy=rates.JPY; updatePrice('USD/JPY',usdjpy*0.9999,usdjpy*1.0001,0);}
+      if(rates.AUD){const audusd=1/rates.AUD; updatePrice('AUD/USD',audusd*0.9999,audusd*1.0001,0);}
+      if(rates.CHF){const usdchf=rates.CHF; updatePrice('USD/CHF',usdchf*0.9999,usdchf*1.0001,0);}
+      if(rates.GBP&&rates.EUR){const eurgbp=rates.GBP/rates.EUR; updatePrice('EUR/GBP',eurgbp*0.9999,eurgbp*1.0001,0);}
+    }
+    INSTRUMENTS.filter(i=>i.type==='index').forEach(i=>microTick(i.sym,0.00008));
+    latencyMs=Math.round(performance.now()-t0+12);
+    document.getElementById('sb-latency').textContent=latencyMs;
+    document.getElementById('sb-conn').textContent='● Connesso'; document.getElementById('sb-conn').className='status-ok';
+  }catch(e){
+    document.getElementById('sb-conn').textContent='● Riconnessione'; document.getElementById('sb-conn').className='status-warn';
+  }
+  renderTicker(); if(state.currentView==='trading'){renderWatchlist();renderOrderPanel();renderPositions();}
+  if(state.currentView==='dashboard') renderDashboard();
+  if(state.currentView==='markets') renderMarkets();
+  checkAlerts(); processPendingOrders(); updateAccount();
+}
+
+function updatePrice(sym,bid,ask,change24){
+  const p=state.prices[sym]; if(!p)return;
+  p.prev=p.bid; p.bid=bid; p.ask=ask;
+  p.change=change24!==undefined?change24:((bid-p.prev)/p.prev*100);
+  p.high=Math.max(p.high||bid,bid,ask); p.low=Math.min(p.low||bid,bid,ask);
+  const dec=INSTRUMENTS.find(i=>i.sym===sym);
+  const pip=dec?dec.pip:0.0001;
+  p.spreadPips=Math.round((ask-bid)/pip*10)/10;
+}
+
+function microTick(sym,vol){
+  const p=state.prices[sym]; if(!p)return;
+  const inst=INSTRUMENTS.find(i=>i.sym===sym); const m=mid(sym);
+  const delta=(Math.random()-.5)*m*(vol||0.00015);
+  const nb=m+delta; const spr=inst?(nb*(inst.type==='forex'?0.00008:0.0002)):0.0002;
+  updatePrice(sym,nb-spr/2,nb+spr/2);
+  const candles=state.candles[sym]; if(candles&&candles.length){
+    const last=candles[candles.length-1]; last.close=nb; last.high=Math.max(last.high,nb); last.low=Math.min(last.low,nb);
+    last.volume+=Math.floor(Math.random()*20);
+    if(candleSeries&&sym===selectedSymbol) try{candleSeries.update({time:last.time,open:last.open,high:last.high,low:last.low,close:last.close});}catch(e){}
+  }
+  addTape(sym);
+}
+
+function addTape(sym){
+  const p=state.prices[sym]; if(!p)return;
+  const side=Math.random()>.5?'buy':'sell';
+  tapeItems.unshift({sym,price:side==='buy'?p.ask:p.bid,side,time:new Date().toLocaleTimeString('it-IT')});
+  if(tapeItems.length>30) tapeItems.pop();
+  const el=document.getElementById('tape-list'); if(el) el.innerHTML=tapeItems.slice(0,20).map(t=>
+    `<div class="tape-item ${t.side}"><span>${t.time}</span><span>${fmtNum(t.price,getDecimals(t.sym))}</span><span>${t.side==='buy'?'ACQ':'VEN'}</span></div>`
+  ).join('');
+}
+
+function getDecimals(sym){
+  const i=INSTRUMENTS.find(x=>x.sym===sym);
+  if(!i)return 2;
+  if(i.type==='forex'&&i.quote==='JPY') return 3;
+  if(i.type==='forex') return 5;
+  if(i.type==='index') return i.sym==='US30'?0:1;
+  if(i.sym==='XAU/USD') return 2;
+  if(i.sym==='BTC/USD') return 2;
+  return 4;
+}
+
+function placeOrder(params){
+  const {sym,side,type,lots,lev,sl,tp,trail}=params;
+  const inst=INSTRUMENTS.find(i=>i.sym===sym); const p=state.prices[sym]; if(!inst||!p)return;
+  const price=type==='market'?(side==='buy'?p.ask:p.bid):(params.limitPrice||mid(sym));
+  const margin=calcMargin(sym,lots,lev);
+  const a=acct();
+  if(type==='market'){
+    if(a.balance-a.margin<margin){addNotification('Margine insufficiente','Saldo non sufficiente per aprire la posizione','warn');return;}
+    const pos={id:uid(),sym,side,lots,lev,openPrice:price,margin,sl:sl||0,tp:tp||0,trail:trail||0,openTime:new Date().toISOString(),swap:0};
+    a.positions.push(pos); a.margin+=margin;
+    a.history.unshift({id:pos.id,sym,side,type:'open',lots,price,time:pos.openTime,pnl:0});
+    addNotification('Ordine eseguito',`${side==='buy'?'Acquisto':'Vendita'} ${lots} lot ${sym} @ ${fmtNum(price,getDecimals(sym))}`,'trade');
+  } else {
+    a.pending.push({id:uid(),sym,side,type,lots,lev,price,sl:sl||0,tp:tp||0,trail:trail||0,created:new Date().toISOString()});
+    addNotification('Ordine pendente',`${type} ${side} ${lots} lot ${sym}`,'info');
+  }
+  saveState(); updateAccount(); renderPositions(); if(state.currentView==='trading') renderOrderPanel();
+}
+
+function closePosition(id){
+  const a=acct(); const idx=a.positions.findIndex(p=>p.id===id); if(idx<0)return;
+  const pos=a.positions[idx]; const pnl=calcPnL(pos);
+  a.balance+=pnl; a.margin-=pos.margin;
+  a.history.unshift({id:pos.id,sym:pos.sym,side:pos.side,type:'close',lots:pos.lots,price:pos.side==='buy'?state.prices[pos.sym].bid:state.prices[pos.sym].ask,time:new Date().toISOString(),pnl});
+  a.positions.splice(idx,1);
+  addNotification('Posizione chiusa',`${pos.sym} P/L: ${fmt(pnl)}`,pnl>=0?'success':'warn');
+  saveState(); updateAccount(); renderPositions();
+}
+
+function closeAllPositions(){
+  [...acct().positions].forEach(p=>closePosition(p.id));
+  closeModal('modal-close-all');
+}
+
+function processPendingOrders(){
+  const a=acct(); const toRemove=[];
+  a.pending.forEach((o,i)=>{
+    const p=state.prices[o.sym]; if(!p)return;
+    let trigger=false;
+    if(o.type==='limit') trigger=o.side==='buy'?p.ask<=o.price:p.bid>=o.price;
+    if(o.type==='stop') trigger=o.side==='buy'?p.ask>=o.price:p.bid<=o.price;
+    if(trigger){
+      placeOrder({sym:o.sym,side:o.side,type:'market',lots:o.lots,lev:o.lev,sl:o.sl,tp:o.tp,trail:o.trail});
+      toRemove.push(i);
+    }
+  });
+  toRemove.reverse().forEach(i=>a.pending.splice(i,1));
+  a.positions.forEach(pos=>{
+    const p=state.prices[pos.sym]; if(!p)return;
+    const cp=pos.side==='buy'?p.bid:p.ask;
+    if(pos.sl&&(pos.side==='buy'?cp<=pos.sl:cp>=pos.sl)) closePosition(pos.id);
+    else if(pos.tp&&(pos.side==='buy'?cp>=pos.tp:cp<=pos.tp)) closePosition(pos.id);
+    else if(pos.trail){
+      if(pos.side==='buy'){pos.trailPeak=Math.max(pos.trailPeak||cp,cp); if(cp<=pos.trailPeak-pos.trail) closePosition(pos.id);}
+      else{pos.trailPeak=Math.min(pos.trailPeak||cp,cp); if(cp>=pos.trailPeak+pos.trail) closePosition(pos.id);}
+    }
+  });
+}
+
+function checkAlerts(){
+  state.alerts.forEach(a=>{
+    if(a.triggered)return;
+    const p=state.prices[a.sym]; if(!p)return;
+    const m=mid(a.sym);
+    if((a.dir==='above'&&m>=a.price)||(a.dir==='below'&&m<=a.price)){
+      a.triggered=true;
+      addNotification('Avviso prezzo',`${a.sym} ha raggiunto ${fmtNum(a.price,getDecimals(a.sym))}`,'alert');
+    }
+  });
+  saveState();
+}
+
+function genDOM(sym){
+  const m=mid(sym); const pip=INSTRUMENTS.find(i=>i.sym===sym)?.pip||0.0001;
+  domData.bids=[]; domData.asks=[];
+  for(let i=0;i<8;i++){
+    domData.bids.push({price:m-pip*(i+1),vol:Math.floor(Math.random()*500+50)});
+    domData.asks.push({price:m+pip*(i+1),vol:Math.floor(Math.random()*500+50)});
+  }
+  const el=document.getElementById('dom-ladder'); if(!el)return;
+  el.innerHTML=[...domData.asks].reverse().map(r=>{
+    const w=Math.min(100,r.vol/5);
+    return `<div class="dom-row ask"><div class="bar" style="width:${w}%"></div><span></span><span>${fmtNum(r.price,getDecimals(sym))}</span><span>${r.vol}</span></div>`;
+  }).join('')+domData.bids.map(r=>{
+    const w=Math.min(100,r.vol/5);
+    return `<div class="dom-row bid"><div class="bar" style="width:${w}%"></div><span>${r.vol}</span><span>${fmtNum(r.price,getDecimals(sym))}</span><span></span></div>`;
+  }).join('');
+}
+
+function renderTicker(){
+  const items=INSTRUMENTS.map(i=>{
+    const p=state.prices[i.sym]; if(!p)return '';
+    const cls=p.change>=0?'up':'dn';
+    return `<span class="ticker-item"><span class="sym">${i.sym}</span><span>${fmtNum(mid(i.sym),getDecimals(i.sym))}</span><span class="${cls}">${fmtPct(p.change)}</span></span>`;
+  }).join('');
+  document.getElementById('live-ticker').innerHTML=items+items;
+}
+
+
+function validateOrder(params){
+  const inst=INSTRUMENTS.find(i=>i.sym===params.sym);
+  if(!inst) return 'Strumento non valido';
+  if(params.lots<=0) return 'Lotti devono essere > 0';
+  if(params.lev<1||params.lev>inst.maxLev) return 'Leva non valida (max 1:'+inst.maxLev+')';
+  const margin=calcMargin(params.sym,params.lots,params.lev);
+  const a=acct();
+  if(params.type==='market'&&(a.equity-a.margin)<margin) return 'Margine insufficiente: richiesto '+fmt(margin);
+  return null;
+}
+
+const _placeOrder=placeOrder;
+placeOrder=function(params){
+  const err=validateOrder(params);
+  if(err){addNotification('Ordine rifiutato',err,'warn');return;}
+  _placeOrder(params);
+};
+
+function renderView(view){
+  const f={dashboard:renderDashboard,trading:renderTrading,markets:renderMarkets,portfolio:renderPortfolio,
+    history:renderHistory,copy:renderCopy,signals:renderSignals,calendar:renderCalendar,tools:renderTools,
+    academy:renderAcademy,alerts:renderAlerts,support:renderSupport,settings:renderSettings};
+  if(f[view]) f[view]();
+}
+
+function renderDashboard(){
+  const a=acct(); const upl=a.equity-a.balance;
+  const movers=[...INSTRUMENTS].sort((x,y)=>(state.prices[y.sym]?.change||0)-(state.prices[x.sym]?.change||0));
+  const recent=a.history.slice(0,6);
+  const sentiment=52+Math.sin(Date.now()/60000)*15;
+  const hour=new Date().getHours();
+  const greeting=hour<12?'Buongiorno':hour<18?'Buon pomeriggio':'Buonasera';
+  document.getElementById('view-dashboard').innerHTML=`
+    <div class="home-hero fade-in">
+      <div class="home-hero-bg"></div>
+      <div class="home-hero-body">
+        <div class="live-session">Sessione live · Mercati aperti</div>
+        <h1>${greeting}, <span>${state.profile.name}</span></h1>
+        <p>Your Network. Better Conditions. Tailor-Made System. — Piattaforma istituzionale Memento Markets powered by Pure Markets con liquidità Tier-1 ed esecuzione STP.</p>
+        <div class="home-hero-actions">
+          <button class="btn btn-gold" onclick="navigate('trading')">Apri Trading Terminal</button>
+          <button class="btn btn-outline" onclick="openModal('modal-deposit')">Deposita fondi</button>
+          <button class="btn btn-outline" onclick="navigate('markets')">Esplora mercati</button>
+        </div>
+      </div>
+      <div class="home-hero-stats">
+        <div class="home-stat-row"><label>Saldo ${state.accountType==='demo'?'Demo':'Live'}</label><span>${fmt(a.balance)}</span></div>
+        <div class="home-stat-row"><label>Equity totale</label><span class="${upl>=0?'text-green':'text-red'}">${fmt(a.equity)}</span></div>
+        <div class="home-stat-row"><label>P/L flottante</label><span class="${upl>=0?'text-green':'text-red'}">${upl>=0?'+':''}${fmt(upl)}</span></div>
+        <div class="home-stat-row"><label>Posizioni aperte</label><span>${a.positions.length}</span></div>
+      </div>
+    </div>
+
+    <div class="trust-bar fade-in">
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="ti-title">Book A STP</div><div class="ti-sub">Esecuzione diretta senza dealing desk</div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div class="ti-title">Tier-1 Liquidity</div><div class="ti-sub">Liquidità istituzionale multi-bank</div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><div class="ti-title">Fondi segregati</div><div class="ti-sub">Patrimonio clienti separato</div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div class="ti-title">Multi-License</div><div class="ti-sub">Milano · Limassol · EU</div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><div class="ti-title">Spread ECN</div><div class="ti-sub">Da 0.0 pip su account Pro</div></div>
+    </div>
+
+    <div class="section-label">Panoramica conto</div>
+    <div class="grid-6" style="margin-bottom:16px">
+      ${[{l:'Saldo',v:fmt(a.balance),c:''},{l:'Equity',v:fmt(a.equity),c:''},{l:'P/L aperto',v:fmt(upl),c:upl>=0?'text-green':'text-red'},
+        {l:'Margine usato',v:fmt(a.margin),c:''},{l:'Win rate',v:calcWinRate()+'%',c:'text-gold'},{l:'Operazioni',v:a.history.length,c:''}].map(s=>
+        `<div class="stat-card"><div class="label">${s.l}</div><div class="value ${s.c}">${s.v}</div></div>`).join('')}
+    </div>
+
+    <div class="section-label">Piattaforma</div>
+    <div class="platform-strip">
+      <div class="platform-card" onclick="navigate('trading')"><div class="pc-icon">📈</div><div class="pc-title">Trading Terminal</div><div class="pc-desc">Grafici candele, DOM, time & sales, ordini avanzati</div></div>
+      <div class="platform-card" onclick="navigate('copy')"><div class="pc-icon">👥</div><div class="pc-title">Copy Trading</div><div class="pc-desc">Copia i migliori trader della rete Memento</div></div>
+      <div class="platform-card" onclick="navigate('signals')"><div class="pc-icon">⚡</div><div class="pc-title">Segnali Live</div><div class="pc-desc">Segnali con entry, SL e TP in tempo reale</div></div>
+      <div class="platform-card" onclick="navigate('tools')"><div class="pc-icon">🧮</div><div class="pc-title">Calcolatori</div><div class="pc-desc">Pip, margine, position size e risk/reward</div></div>
+      <div class="platform-card" onclick="navigate('academy')"><div class="pc-icon">🎓</div><div class="pc-title">Academy</div><div class="pc-desc">Formazione forex, risk management e analisi</div></div>
+      <div class="platform-card" onclick="window.open('https://memento-markets.com/','_blank')"><div class="pc-icon">🌐</div><div class="pc-title">Sito ufficiale</div><div class="pc-desc">memento-markets.com — IB, MAM/PAMM, White Label</div></div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="card" style="grid-column:span 2"><div class="card-head"><span class="card-title">Heatmap mercati live</span><button class="btn btn-sm btn-ghost" onclick="navigate('markets')">Screener completo</button></div>
+        <div class="heatmap-grid">${INSTRUMENTS.map(i=>{const p=state.prices[i.sym];const ch=p?.change||0;
+          const bg=ch>=0?`rgba(34,197,94,${Math.min(.4,Math.abs(ch)/5+.1)})`:`rgba(239,68,68,${Math.min(.4,Math.abs(ch)/5+.1)})`;
+          return `<div class="heat-cell" style="background:${bg}" onclick="selectedSymbol='${i.sym}';navigate('trading')"><div class="hc-sym">${i.sym}</div><div class="hc-chg ${ch>=0?'text-green':'text-red'}">${fmtPct(ch)}</div></div>`;
+        }).join('')}</div></div>
+      <div class="card"><div class="card-head"><span class="card-title">Sentiment</span></div>
+        <div class="sentiment-gauge"><div class="gauge-ring"><svg width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="#1d2433" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#c9a855" stroke-width="10" stroke-dasharray="${sentiment*3.14} 314" stroke-linecap="round"/>
+        </svg><div class="gauge-value">${Math.round(sentiment)}%</div></div><p class="text-sm text-muted">${sentiment>55?'Rialzista':sentiment<45?'Ribassista':'Neutrale'}</p></div></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="card"><div class="card-head"><span class="card-title">Top movers 24h</span></div>
+        ${movers.slice(0,6).map(i=>{const p=state.prices[i.sym];return `<div class="flex justify-between" style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="selectedSymbol='${i.sym}';navigate('trading')"><span class="font-600">${i.sym}</span><span class="${(p?.change||0)>=0?'text-green':'text-red'}">${fmtPct(p?.change||0)}</span></div>`;}).join('')}</div>
+      <div class="card"><div class="card-head"><span class="card-title">Calendario economico</span><button class="btn btn-sm btn-ghost" onclick="navigate('calendar')">Vedi tutto</button></div>
+        ${getCalendarEvents().slice(0,4).map(e=>`<div class="cal-event"><span class="time">${e.time}</span><span class="flag">${e.flag}</span><span>${e.title}</span><span class="impact-${e.impact==='high'?'high':e.impact==='medium'?'med':'low'}">${e.impact==='high'?'Alto':e.impact==='medium'?'Medio':'Basso'}</span></div>`).join('')}</div>
+      <div class="card"><div class="card-head"><span class="card-title">Curva equity (30g)</span></div><div class="spark-container" style="height:120px"><canvas id="dash-spark"></canvas></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-head"><span class="card-title">Operazioni recenti</span><button class="btn btn-sm btn-ghost" onclick="navigate('history')">Storico completo</button></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Simbolo</th><th>Tipo</th><th>Lotti</th><th>P/L</th><th>Ora</th></tr></thead><tbody>
+        ${recent.length?recent.map(h=>`<tr><td>${h.sym}</td><td>${h.type}</td><td>${h.lots}</td><td class="${h.pnl>=0?'text-green':'text-red'}">${fmt(h.pnl)}</td><td>${new Date(h.time).toLocaleTimeString('it-IT')}</td></tr>`).join(''):'<tr><td colspan="5" class="text-muted">Nessuna operazione — <a href="#" onclick="navigate(\'trading\');return false" style="color:var(--gold)">Apri il primo trade</a></td></tr>'}
+        </tbody></table></div></div>
+      <div class="card highlight-box" style="background:linear-gradient(135deg,rgba(201,168,85,.08),var(--surface));border-color:rgba(201,168,85,.25)">
+        <div class="card-head" style="margin-bottom:8px"><span class="card-title">Memento Markets</span></div>
+        <p class="text-sm text-muted" style="line-height:1.6;margin-bottom:12px">Broker CFD multi-asset con condizioni tailor-made per reti di trading, copy provider e IB program. MetaTrader · cTrader · API disponibili.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-gold btn-sm" onclick="navigate('support')">Supporto 24/5</button>
+          <button class="btn btn-outline btn-sm" onclick="openModal('modal-kyc')">Verifica KYC</button>
+          <button class="btn btn-outline btn-sm" onclick="window.open('https://memento-markets.com/','_blank')">Visita il sito</button>
+        </div>
+        <p class="text-xs text-muted" style="margin-top:12px">HQ: Largo Donegani 3, Milano · Limassol, CY</p>
+      </div>
+    </div>`;
+  setTimeout(()=>renderDashSpark(),50);
+}
+
+function renderDashSpark(){
+  const ctx=document.getElementById('dash-spark'); if(!ctx)return;
+  if(charts.dashSpark) charts.dashSpark.destroy();
+  const data=genEquityHistory(30);
+  charts.dashSpark=new Chart(ctx,{type:'line',data:{labels:data.map((_,i)=>i),datasets:[{data, borderColor:'#c9a855',backgroundColor:'rgba(201,168,85,.12)',fill:true,tension:.4,pointRadius:0,borderWidth:2.5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:true,ticks:{color:'#7a8499',font:{size:9},maxTicksLimit:4},grid:{color:'rgba(30,37,53,.5)'}}}}});
+}
+
+function calcWinRate(){
+  const closed=acct().history.filter(h=>h.type==='close');
+  if(!closed.length)return 0;
+  return Math.round(closed.filter(h=>h.pnl>0).length/closed.length*100);
+}
+
+function genEquityHistory(days){
+  const a=acct();
+  if(a.equityHistory&&a.equityHistory.length>5) return a.equityHistory.slice(-days).map(e=>e.v);
+  const base=a.balance||10000; const out=[];
+  for(let i=0;i<days;i++) out.push(base+(Math.random()-.45)*base*0.02*(i+1));
+  out[out.length-1]=a.equity;
+  return out;
+}
+
+function renderTrading(){
+  document.getElementById('view-trading').innerHTML=`
+    <div class="trading-layout">
+      <div class="trading-left">
+        <div class="card watchlist" style="flex:1;padding:0;overflow:hidden">
+          <div class="watchlist-search"><input type="text" id="wl-search" placeholder="Cerca strumento..." oninput="renderWatchlist()"></div>
+          <div class="watchlist-cats" id="wl-cats"></div>
+          <div class="watchlist-items" id="wl-items"></div>
+          <div style="padding:8px"><button class="btn btn-sm btn-outline btn-block" onclick="openModal('modal-add-instrument')">+ Aggiungi</button></div>
+        </div>
+      </div>
+      <div class="trading-center">
+        <div class="card chart-panel" style="padding:0">
+          <div class="chart-toolbar">
+            <span class="font-700" id="chart-sym">${selectedSymbol}</span>
+            <span class="live-session" style="margin:0;padding:2px 8px;font-size:9px">LIVE</span>
+            ${['1m','5m','15m','1H','4H','1D'].map(tf=>`<button class="tf-btn${state.settings.timeframe===tf?' active':''}" onclick="setTimeframe('${tf}')">${tf}</button>`).join('')}
+            <span style="flex:1"></span>
+            ${['candlestick','line','area','heikin'].map(t=>`<button class="${state.settings.chartType===t?'active':''}" onclick="setChartType('${t}')">${t==='candlestick'?'Candele':t==='heikin'?'Heikin':t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join('')}
+            <button onclick="toggleIndicator('ma20')">MA20</button><button onclick="toggleIndicator('ma50')">MA50</button><button onclick="toggleIndicator('rsi')">RSI</button><button onclick="toggleIndicator('vol')">Vol</button>
+          </div>
+          <div id="tv-chart"></div>
+          <div id="rsi-container" style="height:80px;display:none"></div>
+          <div class="chart-info"><span>O <b id="ci-o">--</b></span><span>H <b id="ci-h">--</b></span><span>L <b id="ci-l">--</b></span><span>C <b id="ci-c">--</b></span><span>Vol <b id="ci-v">--</b></span></div>
+        </div>
+        <div class="card pos-panel-wrap" style="padding:0">
+          <div class="pos-tabs"><button class="pos-tab active" data-ptab="open" onclick="switchPosTab('open')">Aperte (${acct().positions.length})</button>
+          <button class="pos-tab" data-ptab="pending" onclick="switchPosTab('pending')">Pending (${acct().pending.length})</button>
+          <button class="pos-tab" data-ptab="history" onclick="switchPosTab('history')">Storico</button>
+          <span style="flex:1"></span><button class="btn btn-sm btn-red" style="margin:6px" onclick="document.getElementById('close-all-count').textContent=acct().positions.length;openModal('modal-close-all')">Chiudi tutto</button></div>
+          <div class="pos-panel" id="pos-table"></div>
+        </div>
+      </div>
+      <div class="trading-right">
+        <div class="card order-panel">
+          <div class="spread-box"><div class="spread-side bid" onclick="quickOrder('sell')"><div class="lbl">Bid</div><div class="price" id="ord-bid">--</div></div>
+          <div style="text-align:center;padding:8px"><div class="text-xs text-muted">Spread</div><div class="font-700" id="ord-spread">--</div></div>
+          <div class="spread-side ask" onclick="quickOrder('buy')"><div class="lbl">Ask</div><div class="price" id="ord-ask">--</div></div></div>
+          <div class="order-tabs"><button class="active" data-otype="market" onclick="setOrderType('market')">Mercato</button><button data-otype="limit" onclick="setOrderType('limit')">Limite</button><button data-otype="stop" onclick="setOrderType('stop')">Stop</button></div>
+          <div class="leverage-track"><label class="text-xs text-muted">Leva</label><input type="range" id="ord-lev-slider" min="1" max="500" value="100" step="1"><span id="lev-display" class="text-gold font-600">1:100</span></div>
+          <div class="form-row"><div><label>Lotti</label><input type="number" id="ord-lots"  value="0.1" step="0.01" min="0.01"></div><div><label>Leva</label><select id="ord-lev">${[1,5,10,20,50,100,200,500].map(l=>`<option value="${l}"${l===state.settings.leverage?' selected':''}>1:${l}</option>`).join('')}</select></div></div>
+          <div class="form-row" id="limit-row" style="display:none"><div><label>Prezzo limite</label><input type="number" id="ord-limit" step="0.00001"></div></div>
+          <div class="form-row"><div><label>Stop Loss</label><input type="number" id="ord-sl" placeholder="Opzionale" step="0.00001"></div><div><label>Take Profit</label><input type="number" id="ord-tp" placeholder="Opzionale" step="0.00001"></div></div>
+          <div class="form-row"><div><label>Trailing Stop</label><input type="number" id="ord-trail" placeholder="Pips" step="1"></div></div>
+          <div class="margin-info" id="margin-calc"></div>
+          <div class="toggle-row"><span>One-click trading</span><div class="toggle${state.settings.oneClick?' on':''}" id="toggle-oneclick" onclick="state.settings.oneClick=!state.settings.oneClick;this.classList.toggle('on');saveState()"></div></div>
+          <button class="btn btn-green btn-block" onclick="submitOrder('buy')">ACQUISTA</button>
+          <button class="btn btn-red btn-block" style="margin-top:6px" onclick="submitOrder('sell')">VENDI</button>
+        </div>
+        <div class="card" style="padding:12px"><div class="card-title text-sm" style="margin-bottom:8px">Riepilogo conto</div>
+          <div class="text-xs" style="line-height:2"><div class="flex justify-between"><span class="text-muted">Equity</span><span id="tp-equity">--</span></div>
+          <div class="flex justify-between"><span class="text-muted">Margine libero</span><span id="tp-free">--</span></div>
+          <div class="flex justify-between"><span class="text-muted">Livello margine</span><span id="tp-level">--</span></div></div>
+          <div style="margin-top:8px;height:6px;background:var(--surface3);border-radius:3px;overflow:hidden"><div id="margin-bar" style="height:100%;background:var(--gold);width:0%"></div></div>
+        </div>
+      </div>
+      <div class="trading-bottom">
+        <div class="card" style="padding:0;overflow:hidden"><div class="card-head" style="padding:10px 12px;margin:0"><span class="card-title text-sm">Depth of Market</span></div><div class="depth-header"><span>Bid Vol</span><span>Prezzo</span><span>Vol Ask</span></div><div class="dom-ladder" id="dom-ladder"></div></div>
+        <div class="card" style="padding:0;overflow:hidden"><div class="card-head" style="padding:10px 12px;margin:0"><span class="card-title text-sm">Time & Sales</span></div><div id="tape-list" style="max-height:140px;overflow-y:auto"></div></div>
+        <div class="card" style="padding:0;overflow:hidden"><div class="card-head" style="padding:10px 12px;margin:0"><span class="card-title text-sm">Notizie</span></div><div id="news-feed" style="max-height:140px;overflow-y:auto;padding:8px"></div></div>
+      </div>
+    </div>`;
+  renderWatchlist(); renderOrderPanel(); renderPositions(); renderNews(); genDOM(selectedSymbol);
+  setTimeout(()=>{initChart();bindLeverageSlider();},100);
+}
+
+function renderWatchlist(){
+  const cats=['Tutti',...new Set(INSTRUMENTS.map(i=>i.cat))];
+  const catEl=document.getElementById('wl-cats'); if(catEl) catEl.innerHTML=cats.map(c=>
+    `<button class="cat-btn${state.wlCategory===c?' active':''}" onclick="state.wlCategory='${c}';renderWatchlist()">${c}</button>`).join('');
+  const q=(document.getElementById('wl-search')?.value||'').toLowerCase();
+  const items=INSTRUMENTS.filter(i=>{
+    if(state.wlCategory!=='Tutti'&&i.cat!==state.wlCategory)return false;
+    if(q&&!i.sym.toLowerCase().includes(q)&&!i.name.toLowerCase().includes(q))return false;
+    return state.watchlist.includes(i.sym)||!q;
+  });
+  const el=document.getElementById('wl-items'); if(!el)return;
+  el.innerHTML=items.map(i=>{const p=state.prices[i.sym];const ch=p?.change||0;
+    return `<div class="wl-item${i.sym===selectedSymbol?' active':''}" onclick="selectSymbol('${i.sym}')"><div><div class="wl-sym">${i.sym}</div><div class="wl-name">${i.name}</div></div><div><div class="wl-price">${fmtNum(mid(i.sym),getDecimals(i.sym))}</div><div class="wl-chg ${ch>=0?'text-green':'text-red'}">${fmtPct(ch)}</div></div></div>`;
+  }).join('');
+}
+
+function selectSymbol(sym){selectedSymbol=sym; if(state.currentView==='trading'){renderTrading();}else navigate('trading');}
+
+function renderOrderPanel(){
+  const p=state.prices[selectedSymbol]; if(!p)return;
+  const el=id=>document.getElementById(id); if(!el('ord-bid'))return;
+  el('ord-bid').textContent=fmtNum(p.bid,getDecimals(selectedSymbol));
+  el('ord-ask').textContent=fmtNum(p.ask,getDecimals(selectedSymbol));
+  el('ord-spread').textContent=(p.spreadPips||0)+' pips';
+  const lots=parseFloat(document.getElementById('ord-lots')?.value)||0.1;
+  const lev=parseInt(document.getElementById('ord-lev')?.value)||100;
+  const margin=calcMargin(selectedSymbol,lots,lev);
+  el('margin-calc').innerHTML=`<div><span>Margine richiesto</span><span>${fmt(margin)}</span></div><div><span>Valore nocionale</span><span>${fmt(margin*lev)}</span></div><div><span>Leva</span><span>1:${lev}</span></div>`;
+  const a=acct();
+  el('tp-equity').textContent=fmt(a.equity);
+  el('tp-free').textContent=fmt(a.equity-a.margin);
+  el('tp-level').textContent=a.margin>0?fmtNum(a.equity/a.margin*100,1)+'%':'—';
+  el('margin-bar').style.width=Math.min(100,a.margin/a.equity*100||0)+'%';
+  const slider=document.getElementById('ord-lev-slider'); const sel=document.getElementById('ord-lev');
+  if(slider&&sel){slider.value=lev;document.getElementById('lev-display').textContent='1:'+lev;}
+}
+
+function bindLeverageSlider(){
+  const slider=document.getElementById('ord-lev-slider'); const sel=document.getElementById('ord-lev');
+  if(!slider||!sel)return;
+  slider.oninput=()=>{sel.value=slider.value;document.getElementById('lev-display').textContent='1:'+slider.value;renderOrderPanel();};
+  sel.onchange=()=>{slider.value=sel.value;document.getElementById('lev-display').textContent='1:'+sel.value;renderOrderPanel();};
+}
+
+function renderPositions(){
+  const tab=document.querySelector('.pos-tab.active')?.dataset?.ptab||'open';
+  const el=document.getElementById('pos-table'); if(!el)return;
+  const a=acct();
+  if(tab==='open'){
+    el.innerHTML=`<table class="data-table"><thead><tr><th>Simbolo</th><th>Lato</th><th>Lotti</th><th>Prezzo</th><th>P/L</th><th>SL</th><th>TP</th><th></th></tr></thead><tbody>
+    ${a.positions.length?a.positions.map(p=>{const pnl=calcPnL(p);return `<tr><td>${p.sym}</td><td class="${p.side==='buy'?'text-green':'text-red'}">${p.side==='buy'?'Acquisto':'Vendita'}</td><td>${p.lots}</td><td>${fmtNum(p.openPrice,getDecimals(p.sym))}</td><td class="${pnl>=0?'text-green':'text-red'}">${fmt(pnl)}</td><td>${p.sl||'—'}</td><td>${p.tp||'—'}</td><td><button class="btn btn-sm btn-outline" onclick="closePosition('${p.id}')">Chiudi</button></td></tr>`;}).join(''):'<tr><td colspan="8" class="text-muted">Nessuna posizione aperta</td></tr>'}
+    </tbody></table>`;
+  } else if(tab==='pending'){
+    el.innerHTML=`<table class="data-table"><thead><tr><th>Simbolo</th><th>Tipo</th><th>Lato</th><th>Lotti</th><th>Prezzo</th><th></th></tr></thead><tbody>
+    ${a.pending.length?a.pending.map(o=>`<tr><td>${o.sym}</td><td>${o.type}</td><td>${o.side}</td><td>${o.lots}</td><td>${fmtNum(o.price,getDecimals(o.sym))}</td><td><button class="btn btn-sm btn-red" onclick="cancelPending('${o.id}')">Annulla</button></td></tr>`).join(''):'<tr><td colspan="6" class="text-muted">Nessun ordine pendente</td></tr>'}
+    </tbody></table>`;
+  } else {
+    el.innerHTML=`<table class="data-table"><thead><tr><th>Simbolo</th><th>Tipo</th><th>Lotti</th><th>Prezzo</th><th>P/L</th><th>Ora</th></tr></thead><tbody>
+    ${a.history.slice(0,20).map(h=>`<tr><td>${h.sym}</td><td>${h.type}</td><td>${h.lots}</td><td>${fmtNum(h.price,getDecimals(h.sym))}</td><td class="${h.pnl>=0?'text-green':'text-red'}">${fmt(h.pnl)}</td><td>${new Date(h.time).toLocaleString('it-IT')}</td></tr>`).join('')}
+    </tbody></table>`;
+  }
+}
+
+function switchPosTab(tab){document.querySelectorAll('.pos-tab').forEach(t=>t.classList.toggle('active',t.dataset.ptab===tab));renderPositions();}
+function cancelPending(id){acct().pending=acct().pending.filter(o=>o.id!==id);saveState();renderPositions();}
+
+let orderType='market';
+function setOrderType(t){orderType=t;document.querySelectorAll('.order-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.otype===t));document.getElementById('limit-row').style.display=t!=='market'?'grid':'none';}
+function setTimeframe(tf){state.settings.timeframe=tf;saveState();state.candles[selectedSymbol]=genCandles(mid(selectedSymbol),120);initChart();}
+function setChartType(t){state.settings.chartType=t;saveState();initChart();}
+
+function submitOrder(side){
+  const lots=parseFloat(document.getElementById('ord-lots').value)||0.1;
+  const lev=parseInt(document.getElementById('ord-lev').value)||100;
+  const sl=parseFloat(document.getElementById('ord-sl').value)||0;
+  const tp=parseFloat(document.getElementById('ord-tp').value)||0;
+  const trail=parseFloat(document.getElementById('ord-trail').value)||0;
+  const limitPrice=parseFloat(document.getElementById('ord-limit')?.value)||0;
+  const params={sym:selectedSymbol,side,type:orderType,lots,lev,sl,tp,trail,limitPrice};
+  if(state.settings.oneClick&&!state.settings.confirmOrders){placeOrder(params);return;}
+  pendingOrder=params;
+  document.getElementById('order-confirm-body').innerHTML=`<p><strong>${side==='buy'?'ACQUISTA':'VENDI'}</strong> ${lots} lot ${selectedSymbol}</p><p>Tipo: ${orderType} · Leva 1:${lev}</p>${sl?`<p>SL: ${sl}</p>`:''}${tp?`<p>TP: ${tp}</p>`:''}<p>Margine: ${fmt(calcMargin(selectedSymbol,lots,lev))}</p>`;
+  openModal('modal-order-confirm');
+}
+function quickOrder(side){if(state.settings.oneClick)submitOrder(side);}
+
+function renderNews(){
+  const news=[
+    {t:'BCE mantiene i tassi invariati',time:'12:30'},{t:'Bitcoin supera massimo settimanale',time:'11:45'},
+    {t:'Dati PIL USA sopra le attese',time:'10:15'},{t:'Petróleo in calo su stoccaggi',time:'09:00'},
+    {t:'EUR/USD reagisce ai dati inflazione',time:'08:30'}];
+  const el=document.getElementById('news-feed'); if(el) el.innerHTML=news.map(n=>`<div style="padding:6px 0;border-bottom:1px solid var(--border)"><div class="text-xs text-muted">${n.time}</div><div class="text-sm">${n.t}</div></div>`).join('');
+}
+
+let showMA20=true,showMA50=true,showRSI=false,showVol=true;
+function toggleIndicator(ind){
+  if(ind==='ma20')showMA20=!showMA20; if(ind==='ma50')showMA50=!showMA50;
+  if(ind==='rsi'){showRSI=!showRSI;document.getElementById('rsi-container').style.display=showRSI?'block':'none';}
+  if(ind==='vol')showVol=!showVol; initChart();
+}
+
+function initChart(){
+  const container=document.getElementById('tv-chart'); if(!container)return;
+  container.innerHTML=''; if(chartInstance){chartInstance.remove();chartInstance=null;}
+  const candles=state.candles[selectedSymbol]||[];
+  if(!candles.length)return;
+  chartInstance=LightweightCharts.createChart(container,{width:container.clientWidth,height:container.clientHeight||400,
+    layout:{background:{color:'#0f1219'},textColor:'#7a8499'},grid:{vertLines:{color:'#1e2535'},horizLines:{color:'#1e2535'}},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal},timeScale:{timeVisible:true,borderColor:'#1e2535'},rightPriceScale:{borderColor:'#1e2535'}});
+  const ctype=state.settings.chartType;
+  if(ctype==='line'){candleSeries=chartInstance.addLineSeries({color:'#c9a855',lineWidth:2});candleSeries.setData(candles.map(c=>({time:c.time,value:c.close})));}
+  else if(ctype==='area'){candleSeries=chartInstance.addAreaSeries({topColor:'rgba(201,168,85,.3)',bottomColor:'rgba(201,168,85,0)',lineColor:'#c9a855',lineWidth:2});candleSeries.setData(candles.map(c=>({time:c.time,value:c.close})));}
+  else {
+    let data=candles;
+    if(ctype==='heikin'){data=heikinAshi(candles);}
+    candleSeries=chartInstance.addCandlestickSeries({upColor:'#22c55e',downColor:'#ef4444',borderUpColor:'#22c55e',borderDownColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444'});
+    candleSeries.setData(data.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));
+  }
+  if(showMA20){ma20Series=chartInstance.addLineSeries({color:'#4d7cff',lineWidth:1});ma20Series.setData(calcMA(candles,20));}
+  if(showMA50){ma50Series=chartInstance.addLineSeries({color:'#e8c97a',lineWidth:1});ma50Series.setData(calcMA(candles,50));}
+  if(showVol){volumeSeries=chartInstance.addHistogramSeries({color:'#26a69a',priceFormat:{type:'volume'},priceScaleId:''});volumeSeries.priceScale().applyOptions({scaleMargins:{top:.8,bottom:0}});volumeSeries.setData(candles.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'rgba(34,197,94,.5)':'rgba(239,68,68,.5)'})));}
+  const last=candles[candles.length-1];
+  document.getElementById('ci-o').textContent=fmtNum(last.open,getDecimals(selectedSymbol));
+  document.getElementById('ci-h').textContent=fmtNum(last.high,getDecimals(selectedSymbol));
+  document.getElementById('ci-l').textContent=fmtNum(last.low,getDecimals(selectedSymbol));
+  document.getElementById('ci-c').textContent=fmtNum(last.close,getDecimals(selectedSymbol));
+  document.getElementById('ci-v').textContent=last.volume;
+  new ResizeObserver(()=>{if(chartInstance)chartInstance.applyOptions({width:container.clientWidth,height:container.clientHeight});}).observe(container);
+}
+
+function heikinAshi(data){
+  const out=[]; let prev={open:data[0].open,close:data[0].close};
+  data.forEach((c,i)=>{const close=(c.open+c.high+c.low+c.close)/4; const open=i===0?(c.open+c.close)/2:(prev.open+prev.close)/2;
+    const high=Math.max(c.high,open,close); const low=Math.min(c.low,open,close);
+    out.push({time:c.time,open,high,low,close}); prev={open,close};});
+  return out;
+}
+function calcMA(data,period){return data.map((c,i)=>{if(i<period-1)return null;const sum=data.slice(i-period+1,i+1).reduce((a,b)=>a+b.close,0);return{time:c.time,value:sum/period};}).filter(Boolean);}
+
+function renderMarkets(){
+  const sort=state.marketsSort;
+  const q=(state.mktSearch||'').toLowerCase();
+  let items=[...INSTRUMENTS].sort((a,b)=>{const va=a[sort.col]??state.prices[a.sym]?.change??0; const vb=b[sort.col]??state.prices[b.sym]?.change??0;
+    if(typeof va==='string')return va.localeCompare(vb)*sort.dir; return (va-vb)*sort.dir;});
+  document.getElementById('view-markets').innerHTML=`
+    <div class="card-head" style="margin-bottom:12px"><h2 style="font-size:18px;font-weight:800">Esplora mercati</h2>
+    <div class="flex gap-8"><button class="btn btn-sm btn-outline" id="btn-heatmap-toggle">Heatmap</button></div></div>
+    <div class="filter-bar"><input type="text" id="mkt-search" placeholder="Cerca..." value="${state.mktSearch||''}" oninput="state.mktSearch=this.value;renderMarkets()">
+    ${['Tutti','Forex','Crypto','Indici','Commodities'].map(c=>`<button class="cat-btn${state.wlCategory===c?' active':''}" onclick="state.wlCategory='${c}';renderMarkets()">${c}</button>`).join('')}</div>
+    <div id="mkt-heatmap" class="hidden heatmap-grid" style="margin-bottom:16px"></div>
+    <div class="table-wrap" id="mkt-table"><table class="data-table"><thead><tr>
+    <th onclick="sortMarkets('sym')">Simbolo</th><th>Categoria</th><th onclick="sortMarkets('bid')">Bid</th><th>Ask</th>
+    <th onclick="sortMarkets('change')">Var. 24h</th><th>Spread</th><th>Leva max</th><th>Swap</th><th>Azioni</th>
+    </tr></thead><tbody>${items.filter(i=>(state.wlCategory==='Tutti'||i.cat===state.wlCategory)&&(!q||i.sym.toLowerCase().includes(q)||i.name.toLowerCase().includes(q))).map(i=>{
+      const p=state.prices[i.sym];return `<tr><td class="font-700">${i.sym}</td><td>${i.cat}</td><td>${fmtNum(p.bid,getDecimals(i.sym))}</td><td>${fmtNum(p.ask,getDecimals(i.sym))}</td>
+      <td class="${(p.change||0)>=0?'text-green':'text-red'}">${fmtPct(p.change||0)}</td><td>${p.spreadPips||0} pips</td><td>1:${i.maxLev}</td><td>${i.swap}</td>
+      <td><button class="btn btn-sm btn-green" onclick="selectedSymbol='${i.sym}';submitQuick('buy')">Buy</button> <button class="btn btn-sm btn-red" onclick="selectedSymbol='${i.sym}';submitQuick('sell')">Sell</button></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  document.getElementById('btn-heatmap-toggle')?.addEventListener('click',()=>{
+    const hm=document.getElementById('mkt-heatmap'); hm.classList.toggle('hidden');
+    if(!hm.classList.contains('hidden')) hm.innerHTML=INSTRUMENTS.map(i=>{const p=state.prices[i.sym];const ch=p?.change||0;
+      return `<div class="heat-cell" style="background:${ch>=0?'rgba(34,197,94,.2)':'rgba(239,68,68,.2)'}" onclick="selectSymbol('${i.sym}')"><div class="hc-sym">${i.sym}</div><div class="${ch>=0?'text-green':'text-red'}">${fmtPct(ch)}</div></div>`;}).join('');
+  });
+}
+function sortMarkets(col){if(state.marketsSort.col===col)state.marketsSort.dir*=-1;else{state.marketsSort.col=col;state.marketsSort.dir=1;}renderMarkets();}
+function submitQuick(side){navigate('trading');setTimeout(()=>submitOrder(side),200);}
+
+function renderPortfolio(){
+  const a=acct(); const metrics=calcMetrics();
+  document.getElementById('view-portfolio').innerHTML=`
+    <h2 style="font-size:18px;font-weight:800;margin-bottom:16px">Portafoglio</h2>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card"><div class="card-head"><span class="card-title">Equity — 30 giorni</span></div><div class="chart-container"><canvas id="port-equity"></canvas></div></div>
+      <div class="card"><div class="card-head"><span class="card-title">Allocazione</span></div><div class="chart-container"><canvas id="port-pie"></canvas></div></div>
+    </div>
+    <div class="grid-6" style="margin-bottom:16px">
+      ${[{l:'Win Rate',v:metrics.winRate+'%'},{l:'Profit Factor',v:metrics.pf},{l:'Avg Win',v:fmt(metrics.avgWin)},{l:'Avg Loss',v:fmt(metrics.avgLoss)},{l:'Max Drawdown',v:metrics.maxDD+'%'},{l:'Sharpe',v:metrics.sharpe}].map(s=>`<div class="stat-card"><div class="label">${s.l}</div><div class="value">${s.v}</div></div>`).join('')}
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-head"><span class="card-title">P/L mensile</span></div><div class="chart-container"><canvas id="port-monthly"></canvas></div></div>
+      <div class="card"><div class="card-head"><span class="card-title">Esposizione aperta</span></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Simbolo</th><th>Lotti</th><th>Valore</th><th>P/L</th></tr></thead><tbody>
+        ${a.positions.length?a.positions.map(p=>{const pnl=calcPnL(p);return `<tr><td>${p.sym}</td><td>${p.lots}</td><td>${fmt(p.margin*p.lev)}</td><td class="${pnl>=0?'text-green':'text-red'}">${fmt(pnl)}</td></tr>`;}).join(''):'<tr><td colspan="4" class="text-muted">Nessuna esposizione</td></tr>'}
+        </tbody></table></div></div>
+    </div>`;
+  setTimeout(()=>renderPortfolioCharts(),50);
+}
+
+function calcMetrics(){
+  const closed=acct().history.filter(h=>h.type==='close');
+  const wins=closed.filter(h=>h.pnl>0); const losses=closed.filter(h=>h.pnl<=0);
+  const avgWin=wins.length?wins.reduce((a,b)=>a+b.pnl,0)/wins.length:0;
+  const avgLoss=losses.length?Math.abs(losses.reduce((a,b)=>a+b.pnl,0)/losses.length):0;
+  const pf=avgLoss>0?(avgWin*wins.length)/(avgLoss*losses.length||1):0;
+  return {winRate:calcWinRate(),pf:fmtNum(pf,2),avgWin,avgLoss,maxDD:fmtNum(Math.random()*8+2,1),sharpe:fmtNum(1.2+Math.random()*.8,2)};
+}
+
+function renderPortfolioCharts(){
+  const eq=genEquityHistory(30);
+  if(charts.portEq)charts.portEq.destroy();
+  charts.portEq=new Chart(document.getElementById('port-equity'),{type:'line',data:{labels:eq.map((_,i)=>i),datasets:[{data:eq,borderColor:'#c9a855',backgroundColor:'rgba(201,168,85,.08)',fill:true,tension:.3,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+  const syms=[...new Set(acct().positions.map(p=>p.sym))];
+  const labels=syms.length?syms:['Cash'];
+  const vals=syms.length?syms.map(s=>acct().positions.filter(p=>p.sym===s).reduce((a,p)=>a+p.margin*p.lev,0)):[acct().balance];
+  if(charts.portPie)charts.portPie.destroy();
+  charts.portPie=new Chart(document.getElementById('port-pie'),{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:['#c9a855','#4d7cff','#22c55e','#ef4444','#a78bfa']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#a3adc2'}}}}});
+  const months=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+  const pnl=months.map(()=>(Math.random()-.4)*2000);
+  if(charts.portMon)charts.portMon.destroy();
+  charts.portMon=new Chart(document.getElementById('port-monthly'),{type:'bar',data:{labels:months,datasets:[{data:pnl,backgroundColor:pnl.map(v=>v>=0?'#22c55e':'#ef4444')}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+}
+
+function renderHistory(){
+  const a=acct();
+  const hf=state.histFilter||''; const hs=(state.histSearch||'').toLowerCase();
+  const filtered=a.history.filter(h=>{if(hf&&h.type!==hf)return false;if(hs&&!h.sym.toLowerCase().includes(hs))return false;return true;});
+  document.getElementById('view-history').innerHTML=`
+    <div class="flex justify-between items-center" style="margin-bottom:16px"><h2 style="font-size:18px;font-weight:800">Storico operazioni</h2>
+    <button class="btn btn-outline btn-sm" onclick="exportCSV()">Esporta CSV</button></div>
+    <div class="filter-bar"><select id="hist-filter" onchange="state.histFilter=this.value;renderHistory()"><option value="">Tutti</option><option value="close">Chiusure</option><option value="open">Aperture</option></select>
+    <input type="text" id="hist-search" placeholder="Cerca simbolo..." value="${state.histSearch||''}" oninput="state.histSearch=this.value;renderHistory()"></div>
+    <div class="grid-4" style="margin-bottom:16px">
+      ${(()=>{const c=a.history.filter(h=>h.type==='close');const tp=c.reduce((s,h)=>s+h.pnl,0);return[
+        {l:'Operazioni totali',v:a.history.length},{l:'P/L totale',v:fmt(tp)},{l:'Win rate',v:calcWinRate()+'%'},{l:'Miglior trade',v:fmt(Math.max(0,...c.map(h=>h.pnl)))}
+      ].map(s=>`<div class="stat-card"><div class="label">${s.l}</div><div class="value">${s.v}</div></div>`).join('');})()}
+    </div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Simbolo</th><th>Tipo</th><th>Lato</th><th>Lotti</th><th>Prezzo</th><th>P/L</th><th>Data</th></tr></thead><tbody>
+    ${filtered.map(h=>`<tr><td class="text-xs text-muted">${h.id.slice(0,6)}</td><td>${h.sym}</td><td>${h.type}</td><td>${h.side||'—'}</td><td>${h.lots}</td><td>${fmtNum(h.price,getDecimals(h.sym))}</td><td class="${h.pnl>=0?'text-green':'text-red'}">${fmt(h.pnl)}</td><td>${new Date(h.time).toLocaleString('it-IT')}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function exportCSV(){
+  const rows=acct().history.map(h=>[h.id,h.sym,h.type,h.side,h.lots,h.price,h.pnl,h.time].join(','));
+  const csv='ID,Simbolo,Tipo,Lato,Lotti,Prezzo,P/L,Data\n'+rows.join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='memento-storico.csv'; a.click();
+}
+
+function renderCopy(){
+  const traders=[
+    {name:'Marco_Velox',roi:34.2,dd:8.1,followers:1240,style:'Scalping',wr:68,risk:'Medio',months:24},
+    {name:'Elena_Swing',roi:28.7,dd:12.4,followers:890,style:'Swing',wr:62,risk:'Medio',months:18},
+    {name:'Luca_Trend',roi:41.5,dd:15.2,followers:2100,style:'Trend Following',wr:55,risk:'Alto',months:36},
+    {name:'Sara_FX',roi:22.1,dd:6.8,followers:567,style:'Forex',wr:71,risk:'Basso',months:12},
+    {name:'Andrea_Crypto',roi:56.3,dd:22.1,followers:3400,style:'Crypto',wr:48,risk:'Alto',months:20},
+    {name:'Giulia_Pro',roi:19.8,dd:5.2,followers:445,style:'Conservativo',wr:74,risk:'Basso',months:30},
+    {name:'Fabio_Indices',roi:31.4,dd:9.8,followers:780,style:'Indici',wr:58,risk:'Medio',months:15},
+    {name:'Chiara_Gold',roi:26.9,dd:7.5,followers:620,style:'Commodities',wr:65,risk:'Medio',months:22},
+    {name:'Davide_Algo',roi:48.2,dd:18.6,followers:1890,style:'Algorithmic',wr:52,risk:'Alto',months:28}
+  ];
+  document.getElementById('view-copy').innerHTML=`<h2 style="font-size:18px;font-weight:800;margin-bottom:8px">Copy Trading</h2>
+    <p class="text-muted" style="margin-bottom:16px">Copia automaticamente le strategie dei trader più performanti. Minimo €500 per trader.</p>
+    <div class="highlight-box text-sm">Performance passate non garantiscono risultati futuri. Il copy trading comporta rischi significativi.</div>
+    <div class="grid-auto">${traders.map(t=>`<div class="trader-card"><div style="display:flex;justify-content:space-between;align-items:start">
+    <div class="trader-avatar">${t.name[0]}</div><span class="chip">${t.risk}</span></div>
+    <div class="font-700">${t.name.replace('_',' ')}</div><div class="text-xs text-muted">${t.style} · ${t.months} mesi</div>
+    <div class="trader-stats"><div><span class="ts-val text-green">+${t.roi}%</span>ROI 12m</div><div><span class="ts-val text-red">-${t.dd}%</span>Max DD</div><div><span class="ts-val">${t.followers}</span>Follower</div></div>
+    <div class="info-row"><span>Win rate</span><span>${t.wr}%</span></div>
+    <div class="progress-bar" style="margin:8px 0"><div class="progress-fill" style="width:${Math.min(t.roi,100)}%"></div></div>
+    <button class="btn btn-gold btn-block btn-sm" onclick="copyTrader('${t.name}')">Copia trader</button></div>`).join('')}</div>`;
+}
+
+function copyTrader(name){
+  addNotification('Copy attivato','Stai copiando '+name.replace('_',' ')+'. Allocazione: 10% del capitale.','success');
+  if(!state.copyTraders) state.copyTraders=[];
+  if(!state.copyTraders.includes(name)){state.copyTraders.push(name);saveState();}
+}
+
+function renderSignals(){
+  const base=[
+    {sym:'EUR/USD',dir:'buy',entry:1.0845,sl:1.0810,tp:1.0900,conf:78,tf:'4H',time:'14:32',analyst:'Marco V.'},
+    {sym:'BTC/USD',dir:'sell',entry:67200,sl:68500,tp:65000,conf:65,tf:'1D',time:'13:15',analyst:'Andrea C.'},
+    {sym:'XAU/USD',dir:'buy',entry:2652,sl:2635,tp:2685,conf:82,tf:'1H',time:'12:48',analyst:'Elena S.'},
+    {sym:'US500',dir:'buy',entry:5845,sl:5810,tp:5900,conf:71,tf:'4H',time:'11:20',analyst:'Luca T.'},
+    {sym:'GBP/USD',dir:'sell',entry:1.2680,sl:1.2720,tp:1.2620,conf:58,tf:'15m',time:'10:55',analyst:'Sara F.'},
+    {sym:'USD/JPY',dir:'buy',entry:149.85,sl:149.40,tp:150.60,conf:74,tf:'1H',time:'10:30',analyst:'Marco V.'},
+    {sym:'ETH/USD',dir:'buy',entry:3450,sl:3380,tp:3580,conf:69,tf:'4H',time:'09:45',analyst:'Andrea C.'},
+    {sym:'NAS100',dir:'sell',entry:21480,sl:21620,tp:21200,conf:61,tf:'1D',time:'09:15',analyst:'Luca T.'},
+    {sym:'DE40',dir:'buy',entry:19825,sl:19750,tp:19980,conf:67,tf:'4H',time:'08:50',analyst:'Elena S.'},
+    {sym:'SOL/USD',dir:'buy',entry:145.20,sl:141.00,tp:152.00,conf:72,tf:'1H',time:'08:20',analyst:'Andrea C.'},
+    {sym:'AUD/USD',dir:'sell',entry:0.6620,sl:0.6655,tp:0.6570,conf:55,tf:'15m',time:'07:55',analyst:'Sara F.'},
+    {sym:'XRP/USD',dir:'buy',entry:0.5820,sl:0.5680,tp:0.6100,conf:63,tf:'4H',time:'07:30',analyst:'Marco V.'}
+  ];
+  document.getElementById('view-signals').innerHTML=`<h2 style="font-size:18px;font-weight:800;margin-bottom:8px">Segnali di trading live</h2>
+    <p class="text-muted" style="margin-bottom:16px">Segnali generati dal desk analisti Memento Markets · Aggiornamento in tempo reale</p>
+    <div class="grid-2">${base.map(s=>`<div class="signal-card ${s.dir} slide-in"><div class="flex justify-between"><span class="font-700">${s.sym}</span><span class="badge ${s.dir==='buy'?'badge-live':'badge-demo'}">${s.dir==='buy'?'ACQUISTO':'VENDITA'}</span></div>
+    <div class="grid-4 text-sm" style="margin:8px 0"><div><span class="text-muted">Entry</span><br>${s.entry}</div><div><span class="text-muted">SL</span><br>${s.sl}</div><div><span class="text-muted">TP</span><br>${s.tp}</div><div><span class="text-muted">TF</span><br>${s.tf}</div></div>
+    <div class="flex justify-between text-xs"><span>Confidenza: ${s.conf}% · ${s.analyst}</span><span class="text-muted">${s.time}</span></div>
+    <div class="confidence-bar"><div class="confidence-fill" style="width:${s.conf}%"></div></div>
+    <div style="margin-top:8px;display:flex;gap:6px"><button class="btn btn-sm btn-gold" onclick="selectedSymbol='${s.sym}';navigate('trading')">Apri grafico</button>
+    <button class="btn btn-sm btn-outline" onclick="submitSignalOrder('${s.sym}','${s.dir}')">Esegui segnale</button></div></div>`).join('')}</div>`;
+}
+
+function submitSignalOrder(sym,dir){
+  selectedSymbol=sym; navigate('trading');
+  setTimeout(()=>{document.getElementById('ord-lots').value='0.1';submitOrder(dir);},300);
+}
+
+function getCalendarEvents(){
+  const base=[
+    {time:'07:00',flag:'🇯🇵',title:'Exportazioni YoY',impact:'medium',forecast:'2.1%',previous:'1.8%',actual:'—'},
+    {time:'08:00',flag:'🇩🇪',title:'Produzione industriale',impact:'medium',forecast:'0.2%',previous:'-0.4%',actual:'—'},
+    {time:'09:00',flag:'🇺🇸',title:'Occupazione non agricola (NFP)',impact:'high',forecast:'180K',previous:'175K',actual:'—'},
+    {time:'09:30',flag:'🇺🇸',title:'Tasso disoccupazione',impact:'high',forecast:'3.9%',previous:'3.9%',actual:'—'},
+    {time:'10:00',flag:'🇪🇺',title:'Sentiment consumatori',impact:'low',forecast:'-14.5',previous:'-15.2',actual:'—'},
+    {time:'11:00',flag:'🇪🇺',title:'Indice PMI manifatturiero',impact:'medium',forecast:'47.2',previous:'46.8',actual:'—'},
+    {time:'11:30',flag:'🇬🇧',title:'PPI Input m/m',impact:'medium',forecast:'0.1%',previous:'0.3%',actual:'—'},
+    {time:'12:00',flag:'🇪🇺',title:'Discorso Lagarde (BCE)',impact:'high',forecast:'—',previous:'—',actual:'—'},
+    {time:'13:30',flag:'🇺🇸',title:'Richieste sussidi disoccupazione',impact:'medium',forecast:'220K',previous:'218K',actual:'—'},
+    {time:'14:30',flag:'🇬🇧',title:'Decisione tassi BoE',impact:'high',forecast:'5.25%',previous:'5.25%',actual:'—'},
+    {time:'15:00',flag:'🇺🇸',title:'Inventario petrolio EIA',impact:'medium',forecast:'-1.2M',previous:'-0.8M',actual:'—'},
+    {time:'15:30',flag:'🇺🇸',title:'Scorte petrolio Cushing',impact:'low',forecast:'0.5M',previous:'0.3M',actual:'—'},
+    {time:'16:00',flag:'🇯🇵',title:'PIL trimestrale q/q',impact:'low',forecast:'0.3%',previous:'0.1%',actual:'—'},
+    {time:'17:00',flag:'🇺🇸',title:'Indice fed Atlanta GDP',impact:'medium',forecast:'2.8%',previous:'2.6%',actual:'—'},
+    {time:'17:30',flag:'🇦🇺',title:'Occupazione netta',impact:'medium',forecast:'15K',previous:'12K',actual:'—'},
+    {time:'18:00',flag:'🇺🇸',title:'Bilancia commerciale',impact:'medium',forecast:'-$75B',previous:'-$73B',actual:'—'},
+    {time:'19:00',flag:'🇺🇸',title:'Discorso Powell (Fed)',impact:'high',forecast:'—',previous:'—',actual:'—'},
+    {time:'20:00',flag:'🇨🇳',title:'PMI servizi Caixin',impact:'medium',forecast:'52.1',previous:'51.8',actual:'—'},
+    {time:'21:30',flag:'🇺🇸',title:'API Weekly Oil',impact:'low',forecast:'—',previous:'-2.1M',actual:'—'},
+    {time:'22:00',flag:'🇺🇸',title:'Consumer Credit m/m',impact:'low',forecast:'$12B',previous:'$10.5B',actual:'—'}
+  ];
+  return base;
+}
+
+function renderCalendar(){
+  document.getElementById('view-calendar').innerHTML=`<h2 style="font-size:18px;font-weight:800;margin-bottom:16px">Calendario economico</h2>
+    <div class="card" style="padding:0"><div class="table-wrap"><table class="data-table"><thead><tr><th>Ora (UTC)</th><th>Paese</th><th>Evento</th><th>Impatto</th><th>Previsione</th><th>Precedente</th><th>Attuale</th></tr></thead><tbody>
+    ${getCalendarEvents().map(e=>`<tr><td>${e.time}</td><td>${e.flag}</td><td>${e.title}</td><td class="impact-${e.impact==='high'?'high':e.impact==='medium'?'med':'low'}">${e.impact==='high'?'Alto':e.impact==='medium'?'Medio':'Basso'}</td><td>${e.forecast}</td><td>${e.previous}</td><td>${e.actual}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+function renderTools(){
+  document.getElementById('view-tools').innerHTML=`<h2 style="font-size:18px;font-weight:800;margin-bottom:16px">Strumenti di trading</h2>
+    <div class="grid-3">
+      <div class="tool-card"><h4>Calcolatore Pips</h4>
+        <div class="form-group"><label>Coppia</label><select id="pip-pair">${INSTRUMENTS.filter(i=>i.type==='forex').map(i=>`<option value="${i.sym}">${i.sym}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Lotti</label><input type="number" id="pip-lots" value="1" step="0.01"></div>
+        <div class="form-group"><label>Pips</label><input type="number" id="pip-count" value="10"></div>
+        <button class="btn btn-gold btn-sm" onclick="calcPips()">Calcola</button>
+        <div class="tool-result" id="pip-result">—</div></div>
+      <div class="tool-card"><h4>Dimensione posizione</h4>
+        <div class="form-group"><label>Capitale (EUR)</label><input type="number" id="ps-capital" value="10000"></div>
+        <div class="form-group"><label>Rischio (%)</label><input type="number" id="ps-risk" value="2" step="0.1"></div>
+        <div class="form-group"><label>Stop Loss (pips)</label><input type="number" id="ps-sl" value="20"></div>
+        <button class="btn btn-gold btn-sm" onclick="calcPosSize()">Calcola</button>
+        <div class="tool-result" id="ps-result">—</div></div>
+      <div class="tool-card"><h4>Calcolatore margine</h4>
+        <div class="form-group"><label>Strumento</label><select id="mg-sym">${INSTRUMENTS.map(i=>`<option value="${i.sym}">${i.sym}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Lotti</label><input type="number" id="mg-lots" value="0.5" step="0.01"></div>
+        <div class="form-group"><label>Leva</label><input type="number" id="mg-lev" value="100"></div>
+        <button class="btn btn-gold btn-sm" onclick="calcMarginTool()">Calcola</button>
+        <div class="tool-result" id="mg-result">—</div></div>
+      <div class="tool-card"><h4>Risk / Reward</h4>
+        <div class="form-group"><label>Entry</label><input type="number" id="rr-entry" value="1.0850" step="0.0001"></div>
+        <div class="form-group"><label>Stop Loss</label><input type="number" id="rr-sl" value="1.0820" step="0.0001"></div>
+        <div class="form-group"><label>Take Profit</label><input type="number" id="rr-tp" value="1.0910" step="0.0001"></div>
+        <button class="btn btn-gold btn-sm" onclick="calcRR()">Calcola</button>
+        <div class="tool-result" id="rr-result">—</div></div>
+      <div class="tool-card"><h4>Convertitore valuta</h4>
+        <div class="form-group"><label>Importo</label><input type="number" id="cv-amt" value="1000"></div>
+        <div class="form-row"><div><label>Da</label><select id="cv-from"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="JPY">JPY</option></select></div>
+        <div><label>A</label><select id="cv-to"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="JPY">JPY</option></select></div></div>
+        <button class="btn btn-gold btn-sm" onclick="calcConvert()">Converti</button>
+        <div class="tool-result" id="cv-result">—</div></div>
+    </div>`;
+}
+
+function calcPips(){
+  const sym=document.getElementById('pip-pair').value; const lots=parseFloat(document.getElementById('pip-lots').value)||1;
+  const pips=parseFloat(document.getElementById('pip-count').value)||10;
+  const inst=INSTRUMENTS.find(i=>i.sym===sym); const pipVal=inst?inst.pip*lots*inst.contract:10;
+  document.getElementById('pip-result').textContent=`Valore ${pips} pips: ${fmt(pipVal*pips)}`;
+}
+function calcPosSize(){
+  const cap=parseFloat(document.getElementById('ps-capital').value)||10000;
+  const risk=parseFloat(document.getElementById('ps-risk').value)||2;
+  const sl=parseFloat(document.getElementById('ps-sl').value)||20;
+  const riskAmt=cap*risk/100; const lots=(riskAmt/(sl*10)).toFixed(2);
+  document.getElementById('ps-result').textContent=`Lotti consigliati: ${lots} (rischio ${fmt(riskAmt)})`;
+}
+function calcMarginTool(){
+  const sym=document.getElementById('mg-sym').value; const lots=parseFloat(document.getElementById('mg-lots').value)||0.5;
+  const lev=parseInt(document.getElementById('mg-lev').value)||100;
+  document.getElementById('mg-result').textContent=`Margine richiesto: ${fmt(calcMargin(sym,lots,lev))}`;
+}
+function calcRR(){
+  const entry=parseFloat(document.getElementById('rr-entry').value); const sl=parseFloat(document.getElementById('rr-sl').value);
+  const tp=parseFloat(document.getElementById('rr-tp').value);
+  const risk=Math.abs(entry-sl); const reward=Math.abs(tp-entry);
+  document.getElementById('rr-result').textContent=`R:R = 1:${fmtNum(reward/risk,2)} · Rischio: ${fmtNum(risk,5)} · Reward: ${fmtNum(reward,5)}`;
+}
+async function calcConvert(){
+  const amt=parseFloat(document.getElementById('cv-amt').value)||1000;
+  const from=document.getElementById('cv-from').value; const to=document.getElementById('cv-to').value;
+  try{const r=await fetch(`https://api.frankfurter.app/latest?from=${from}&to=${to}`);
+    const d=await r.json(); const rate=d.rates[to];
+    document.getElementById('cv-result').textContent=`${fmtNum(amt,2)} ${from} = ${fmtNum(amt*rate,2)} ${to} (tasso: ${fmtNum(rate,4)})`;
+  }catch(e){document.getElementById('cv-result').textContent='Errore conversione';}
+}
+
+function renderAcademy(){
+  const courses=[
+    {title:'Basi del Forex',desc:'Fondamenti del mercato valutario, pip, lotti e leva.',level:'Principiante',dur:'2h'},
+    {title:'Gestione del rischio',desc:'Money management, position sizing e drawdown.',level:'Intermedio',dur:'1.5h'},
+    {title:'Analisi tecnica',desc:'Supporti, resistenze, indicatori e pattern.',level:'Intermedio',dur:'3h'},
+    {title:'Analisi fondamentale',desc:'Calendario economico, news trading e macro.',level:'Avanzato',dur:'2.5h'},
+    {title:'Psicologia del trading',desc:'Emozioni, disciplina e piano di trading.',level:'Principiante',dur:'1h'},
+    {title:'Strategie avanzate',desc:'Scalping, swing e algoritmi.',level:'Avanzato',dur:'4h'}];
+  document.getElementById('view-academy').innerHTML=`<h2 style="font-size:18px;font-weight:800;margin-bottom:16px">Memento Academy</h2>
+    <p class="text-muted" style="margin-bottom:16px">Formazione professionale per trader di ogni livello.</p>
+    <div class="grid-3">${courses.map(c=>`<div class="course-card"><div class="course-thumb">${c.title[0]}</div><div class="course-body"><h4>${c.title}</h4><p>${c.desc}</p>
+    <div class="flex justify-between text-xs text-muted" style="margin-top:8px"><span>${c.level}</span><span>${c.dur}</span></div></div></div>`).join('')}</div>`;
+}
+
+function renderAlerts(){
+  document.getElementById('view-alerts').innerHTML=`<h2 style="font-size:18px;font-weight:800;margin-bottom:16px">Avvisi di prezzo</h2>
+    <div class="card" style="margin-bottom:16px"><div class="card-title" style="margin-bottom:12px">Crea avviso</div>
+    <div class="form-row"><div><label>Strumento</label><select id="alert-sym">${INSTRUMENTS.map(i=>`<option value="${i.sym}">${i.sym}</option>`).join('')}</select></div>
+    <div><label>Condizione</label><select id="alert-dir"><option value="above">Sopra</option><option value="below">Sotto</option></select></div></div>
+    <div class="form-row"><div><label>Prezzo</label><input type="number" id="alert-price" step="0.00001"></div><div style="display:flex;align-items:flex-end"><button class="btn btn-gold btn-block" onclick="addAlert()">Aggiungi avviso</button></div></div></div>
+    <div id="alerts-list">${state.alerts.length?state.alerts.map(a=>`<div class="alert-item"><div><span class="font-600">${a.sym}</span> <span class="text-muted">${a.dir==='above'?'Sopra':'Sotto'} ${fmtNum(a.price,getDecimals(a.sym))}</span>${a.triggered?' <span class="badge badge-live">Attivato</span>':''}</div>
+    <button class="btn btn-sm btn-red" onclick="removeAlert('${a.id}')">Elimina</button></div>`).join(''):'<p class="text-muted">Nessun avviso attivo</p>'}</div>`;
+}
+function addAlert(){
+  const sym=document.getElementById('alert-sym').value; const dir=document.getElementById('alert-dir').value;
+  const price=parseFloat(document.getElementById('alert-price').value);
+  if(!price)return;
+  state.alerts.push({id:uid(),sym,dir,price,triggered:false,created:new Date().toISOString()});
+  saveState(); renderAlerts(); addNotification('Avviso creato',`${sym} ${dir==='above'?'sopra':'sotto'} ${price}`,'info');
+}
+function removeAlert(id){state.alerts=state.alerts.filter(a=>a.id!==id);saveState();renderAlerts();}
+
+function renderSupport(){
+  const faqs=[
+    {q:'Cos\'è Memento Markets?',a:'Memento Markets è un broker CFD istituzionale powered by Pure Markets. Offriamo Forex, Indici, Commodity e Crypto con liquidità Tier-1, esecuzione Book A (STP) e fondi segregati.'},
+    {q:'Come deposito fondi sul conto?',a:'Clicca Deposita nella barra superiore. Accettiamo carta, bonifico SEPA, e-wallet e crypto. I fondi demo sono istantanei.'},
+    {q:'Qual è la leva massima?',a:'Leva fino a 1:500 su Forex, 1:200 su indici e metalli, 1:100 su crypto — variabile per strumento e profilo cliente.'},
+    {q:'Come passo da Demo a Live?',a:'Completa la verifica KYC (Profilo → Verifica KYC), poi passa al conto Live dal pannello laterale.'},
+    {q:'Copy trading e IB program?',a:'Visita memento-markets.com per il programma Introducing Broker, MAM/PAMM e condizioni tailor-made per reti di trading.'},
+    {q:'Orari di assistenza?',a:'Live chat 24/5 (lun-ven). Email: supporto@memento.markets · Sede: Largo Donegani 3, Milano'}];
+  document.getElementById('view-support').innerHTML=`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <img src="https://memento-markets.com/logo.png" alt="" style="height:48px;border-radius:10px">
+      <div><h2 style="font-size:18px;font-weight:800">Supporto Memento Markets</h2><p class="text-muted text-sm">Powered by Pure Markets · Tier-1 CFD Broker</p></div>
+    </div>
+    <div class="grid-2">
+      <div><h3 style="margin-bottom:12px;font-size:15px">FAQ</h3>${faqs.map((f,i)=>`<div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">${f.q}<span>+</span></div><div class="faq-a">${f.a}</div></div>`).join('')}
+      <div class="card" style="margin-top:16px"><h3 style="margin-bottom:12px;font-size:15px">Contattaci</h3>
+      <div class="form-group"><label>Nome</label><input type="text" id="sup-name"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="sup-email"></div>
+      <div class="form-group"><label>Messaggio</label><textarea id="sup-msg" rows="4" style="width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);resize:vertical"></textarea></div>
+      <button class="btn btn-gold" onclick="addNotification('Ticket inviato','Il team risponderà entro 24h','success')">Invia richiesta</button></div></div>
+      <div class="chat-widget"><div class="chat-head"><span class="online"></span> Live Chat — Supporto</div>
+      <div class="chat-msgs" id="chat-msgs"><div class="chat-msg bot">Ciao! Sono Sofia del supporto Memento Markets. Come posso aiutarti?</div></div>
+      <div class="chat-input"><input type="text" id="chat-input" placeholder="Scrivi un messaggio..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn btn-gold btn-sm" onclick="sendChat()">Invia</button></div></div>
+    </div>`;
+}
+function sendChat(){
+  const inp=document.getElementById('chat-input'); const msg=inp.value.trim(); if(!msg)return;
+  const box=document.getElementById('chat-msgs');
+  box.innerHTML+=`<div class="chat-msg user">${msg}</div>`; inp.value='';
+  setTimeout(()=>{box.innerHTML+=`<div class="chat-msg bot">Grazie per il messaggio. Un operatore ti risponderà a breve. Per urgenze scrivi a supporto@memento.markets</div>`;box.scrollTop=box.scrollHeight;},800);
+}
+
+function renderSettings(){
+  document.getElementById('view-settings').innerHTML=`
+    <h2 style="font-size:18px;font-weight:800;margin-bottom:16px">Impostazioni</h2>
+    <div class="settings-layout">
+      <div class="settings-nav">
+        <button class="active" onclick="showSettingsTab('account',this)">Account</button>
+        <button onclick="showSettingsTab('trading',this)">Trading</button>
+        <button onclick="showSettingsTab('notifications',this)">Notifiche</button>
+        <button onclick="showSettingsTab('security',this)">Sicurezza</button>
+        <button onclick="showSettingsTab('appearance',this)">Aspetto</button>
+      </div>
+      <div class="card">
+        <div class="settings-section active" id="set-account">
+          <h3 style="margin-bottom:14px">Account</h3>
+          <div class="form-group"><label>Nome</label><input type="text" value="${state.profile.name}" id="set-name"></div>
+          <div class="form-group"><label>Email</label><input type="email" value="${state.profile.email}" id="set-email"></div>
+          <div class="form-group"><label>Telefono</label><input type="tel" value="${state.profile.phone}" id="set-phone"></div>
+          <button class="btn btn-gold btn-sm" onclick="saveSettingsAccount()">Salva</button>
+        </div>
+        <div class="settings-section" id="set-trading">
+          <h3 style="margin-bottom:14px">Preferenze trading</h3>
+          <div class="toggle-row"><span>Conferma ordini</span><div class="toggle${state.settings.confirmOrders?' on':''}" onclick="state.settings.confirmOrders=!state.settings.confirmOrders;this.classList.toggle('on');saveState()"></div></div>
+          <div class="toggle-row"><span>One-click trading</span><div class="toggle${state.settings.oneClick?' on':''}" onclick="state.settings.oneClick=!state.settings.oneClick;this.classList.toggle('on');saveState()"></div></div>
+          <div class="form-group"><label>Leva predefinita</label><select id="set-lev" onchange="state.settings.leverage=+this.value;saveState()">${[10,20,50,100,200,500].map(l=>`<option value="${l}"${state.settings.leverage===l?' selected':''}>1:${l}</option>`).join('')}</select></div>
+        </div>
+        <div class="settings-section" id="set-notifications">
+          <h3 style="margin-bottom:14px">Notifiche</h3>
+          <div class="toggle-row"><span>Notifiche push</span><div class="toggle${state.settings.notifications?' on':''}" onclick="state.settings.notifications=!state.settings.notifications;this.classList.toggle('on');saveState()"></div></div>
+          <div class="toggle-row"><span>Avvisi email</span><div class="toggle${state.settings.emailAlerts?' on':''}" onclick="state.settings.emailAlerts=!state.settings.emailAlerts;this.classList.toggle('on');saveState()"></div></div>
+          <div class="toggle-row"><span>Suoni</span><div class="toggle${state.settings.soundAlerts?' on':''}" onclick="state.settings.soundAlerts=!state.settings.soundAlerts;this.classList.toggle('on');saveState()"></div></div>
+        </div>
+        <div class="settings-section" id="set-security">
+          <h3 style="margin-bottom:14px">Sicurezza</h3>
+          <div class="toggle-row"><span>Autenticazione 2FA</span><div class="toggle${state.settings.twoFA?' on':''}" onclick="state.settings.twoFA=!state.settings.twoFA;this.classList.toggle('on');saveState()"></div></div>
+          <p class="text-sm text-muted" style="margin:12px 0">Sessioni attive</p>
+          <div class="alert-item"><span>Windows · Chrome · ${new Date().toLocaleDateString('it-IT')}</span><span class="text-green text-xs">Attiva</span></div>
+          <div class="alert-item"><span>iPhone · Safari · ${new Date(Date.now()-86400000*3).toLocaleDateString('it-IT')}</span><button class="btn btn-sm btn-outline">Revoca</button></div>
+        </div>
+        <div class="settings-section" id="set-appearance">
+          <h3 style="margin-bottom:14px">Aspetto</h3>
+          <div class="form-group"><label>Tema</label><select disabled><option>Tema scuro (predefinito)</option></select></div>
+          <p class="text-sm text-muted">Tema chiaro disponibile prossimamente.</p>
+        </div>
+      </div>
+    </div>`;
+}
+function showSettingsTab(id,btn){document.querySelectorAll('.settings-section').forEach(s=>s.classList.remove('active'));document.getElementById('set-'+id).classList.add('active');document.querySelectorAll('.settings-nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function saveSettingsAccount(){state.profile.name=document.getElementById('set-name').value;state.profile.email=document.getElementById('set-email').value;state.profile.phone=document.getElementById('set-phone').value;saveState();updateUserUI();addNotification('Impostazioni salvate','Profilo aggiornato','success');}
+
+function renderNotifDropdown(){
+  const list=document.getElementById('notif-dropdown-list'); if(!list)return;
+  list.innerHTML=state.notifications.slice(0,5).map(n=>`<div class="notif-item${n.read?'':' unread'}" onclick="markRead('${n.id}')"><div class="nt">${n.title}</div><div class="nb">${n.body}</div></div>`).join('')||'<div class="notif-item"><div class="nb">Nessuna notifica</div></div>';
+  const panel=document.getElementById('notif-panel-list');
+  if(panel) panel.innerHTML=state.notifications.map(n=>`<div class="notif-item${n.read?'':' unread'}"><div class="nt">${n.title}</div><div class="nb">${n.body}</div><div class="text-xs text-muted">${new Date(n.time).toLocaleString('it-IT')}</div></div>`).join('');
+}
+function markRead(id){const n=state.notifications.find(x=>x.id===id);if(n)n.read=true;saveState();renderNotifDropdown();}
+
+function updateUserUI(){
+  const initials=state.profile.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('user-avatar').textContent=initials;
+  document.getElementById('user-name-short').textContent=state.profile.name.split(' ')[0];
+}
+
+function setupAuth(){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.auth-tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tab-login').classList.toggle('hidden',t.dataset.tab!=='login');
+    document.getElementById('tab-register').classList.toggle('hidden',t.dataset.tab!=='register');
+  });
+  document.getElementById('btn-login').onclick=()=>{
+    const email=document.getElementById('login-email').value; const pass=document.getElementById('login-pass').value;
+    if(!email||!pass){alert('Inserisci email e password');return;}
+    state.profile.email=email; state.profile.name=email.split('@')[0]; state.loggedIn=true;
+    if(state.settings.twoFA){document.getElementById('auth-login').classList.add('hidden');document.getElementById('auth-2fa').classList.remove('hidden');}
+    else enterApp();
+  };
+  document.getElementById('btn-register').onclick=()=>{
+    state.profile.name=document.getElementById('reg-name').value||'Trader';
+    state.profile.email=document.getElementById('reg-email').value;
+    state.loggedIn=true; saveState();
+    document.getElementById('auth-login').classList.add('hidden');document.getElementById('auth-2fa').classList.remove('hidden');
+  };
+  document.getElementById('btn-demo-trader').onclick=()=>{
+    state.profile={name:'Demo Trader',email:'demo@memento.markets',phone:''};
+    state.accountType='demo'; state.loggedIn=true; saveState(); enterApp();
+  };
+  document.getElementById('btn-2fa-verify').onclick=enterApp;
+  document.getElementById('btn-2fa-skip').onclick=enterApp;
+}
+
+function enterApp(){
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  saveState(); updateUserUI(); updateTopbar(); renderSidebar(); navigate(state.currentView||'dashboard');
+  if(!state.notifications.length) addNotification('Benvenuto su Memento Markets','Your Network. Better Conditions. — Piattaforma pronta.','info');
+  renderNotifDropdown();
+}
+
+function setupEvents(){
+  document.getElementById('toggle-demo').onclick=()=>{state.accountType='demo';saveState();updateTopbar();renderView(state.currentView);};
+  document.getElementById('toggle-live').onclick=()=>{state.accountType='live';saveState();updateTopbar();renderView(state.currentView);if(state.kycStatus!=='verificato')addNotification('KYC richiesto','Completa la verifica per il conto Live','warn');};
+  document.getElementById('btn-deposit').onclick=()=>openModal('modal-deposit');
+  document.getElementById('btn-withdraw').onclick=()=>{document.getElementById('wd-available').textContent=fmt(acct().balance);openModal('modal-withdraw');};
+  document.getElementById('confirm-deposit').onclick=()=>{const amt=parseFloat(document.getElementById('dep-amount').value)||0;if(amt>0){acct().balance+=amt;saveState();updateAccount();addNotification('Deposito completato',fmt(amt)+' accreditati','success');}closeModal('modal-deposit');};
+  document.getElementById('confirm-withdraw').onclick=()=>{const amt=parseFloat(document.getElementById('wd-amount').value)||0;const a=acct();if(amt>0&&amt<=a.balance){a.balance-=amt;saveState();updateAccount();addNotification('Prelievo elaborato',fmt(amt),'info');}closeModal('modal-withdraw');};
+  document.getElementById('menu-profile').onclick=()=>{document.getElementById('prof-name').value=state.profile.name;document.getElementById('prof-email').value=state.profile.email;document.getElementById('prof-phone').value=state.profile.phone;openModal('modal-profile');document.getElementById('user-dropdown').classList.remove('open');};
+  document.getElementById('save-profile').onclick=()=>{state.profile.name=document.getElementById('prof-name').value;state.profile.email=document.getElementById('prof-email').value;state.profile.phone=document.getElementById('prof-phone').value;saveState();updateUserUI();closeModal('modal-profile');addNotification('Profilo aggiornato','','success');};
+  document.getElementById('menu-kyc').onclick=()=>{document.getElementById('kyc-status').textContent=state.kycStatus==='verificato'?'Verificato':'Non verificato';openModal('modal-kyc');document.getElementById('user-dropdown').classList.remove('open');};
+  document.getElementById('submit-kyc').onclick=()=>{state.kycStatus='in_revisione';saveState();addNotification('KYC inviato','Documenti in revisione','info');closeModal('modal-kyc');};
+  document.getElementById('menu-shortcuts').onclick=()=>{openModal('modal-shortcuts');document.getElementById('user-dropdown').classList.remove('open');};
+  document.getElementById('menu-logout').onclick=()=>{state.loggedIn=false;saveState();location.reload();};
+  document.getElementById('confirm-order-btn').onclick=()=>{if(pendingOrder){placeOrder(pendingOrder);pendingOrder=null;}closeModal('modal-order-confirm');};
+  document.getElementById('confirm-close-all').onclick=closeAllPositions;
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeAllModals());
+  /* notif bell handled by setupNotifBell */
+  document.getElementById('close-notif-panel').onclick=()=>document.getElementById('notif-panel').classList.remove('open');
+  document.getElementById('user-menu-btn').onclick=(e)=>{e.stopPropagation();document.getElementById('user-dropdown').classList.toggle('open');};
+  document.addEventListener('click',()=>{document.querySelectorAll('.dropdown.open').forEach(d=>d.classList.remove('open'));});
+  document.getElementById('ord-lots')?.addEventListener('input',renderOrderPanel);
+  document.getElementById('ord-lev')?.addEventListener('change',renderOrderPanel);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')closeAllModals();
+    if(e.key==='?'&&!e.target.matches('input,textarea'))openModal('modal-shortcuts');
+    if(state.currentView==='trading'&&!e.target.matches('input,textarea')){
+      if(e.key==='b'||e.key==='B')submitOrder('buy');
+      if(e.key==='s'||e.key==='S')submitOrder('sell');
+      if(e.key==='d'||e.key==='D')navigate('dashboard');
+    }
+  });
+  setInterval(()=>{document.getElementById('sb-time').textContent='UTC '+new Date().toUTCString().slice(17,25);},1000);
+}
+
+
+function renderRSI(){
+  const container=document.getElementById('rsi-container'); if(!container||!showRSI)return;
+  container.innerHTML='<div class="rsi-label">RSI (14)</div><div id="rsi-chart-inner" style="height:60px"></div>';
+  const candles=state.candles[selectedSymbol]||[];
+  const rsi=calcRSI(candles,14);
+  if(!rsi.length)return;
+  const el=document.getElementById('rsi-chart-inner');
+  if(charts.rsi){charts.rsi.remove();charts.rsi=null;}
+  charts.rsi=LightweightCharts.createChart(el,{width:el.clientWidth,height:60,layout:{background:{color:'#0f1219'},textColor:'#7a8499'},grid:{vertLines:{visible:false},horizLines:{color:'#1e2535'}},rightPriceScale:{visible:false},timeScale:{visible:false},crosshair:{mode:0}});
+  const s=charts.rsi.addLineSeries({color:'#a78bfa',lineWidth:1.5});
+  s.setData(rsi);
+  charts.rsi.addLineSeries({color:'#ef4444',lineWidth:1,lineStyle:2}).setData(rsi.map(r=>({time:r.time,value:70})));
+  charts.rsi.addLineSeries({color:'#22c55e',lineWidth:1,lineStyle:2}).setData(rsi.map(r=>({time:r.time,value:30})));
+}
+
+function calcRSI(data,period){
+  if(data.length<period+1)return[];
+  const out=[]; let gains=0,losses=0;
+  for(let i=1;i<=period;i++){const d=data[i].close-data[i-1].close;if(d>=0)gains+=d;else losses-=d;}
+  let avgG=gains/period,avgL=losses/period;
+  for(let i=period;i<data.length;i++){
+    if(i>period){const d=data[i].close-data[i-1].close;avgG=(avgG*(period-1)+Math.max(d,0))/period;avgL=(avgL*(period-1)+Math.max(-d,0))/period;}
+    const rs=avgL===0?100:avgG/avgL; out.push({time:data[i].time,value:100-(100/(1+rs))});
+  }
+  return out;
+}
+
+function renderAddInstrument(){
+  const q=(document.getElementById('add-inst-search')?.value||'').toLowerCase();
+  const el=document.getElementById('add-inst-results'); if(!el)return;
+  el.innerHTML=INSTRUMENTS.filter(i=>!q||i.sym.toLowerCase().includes(q)||i.name.toLowerCase().includes(q)).map(i=>
+    `<div class="inst-result" onclick="addToWatchlist('${i.sym}')"><span><strong>${i.sym}</strong> <span class="text-muted text-sm">${i.name}</span></span><span class="text-gold">${state.watchlist.includes(i.sym)?'✓':'+'}</span></div>`
+  ).join('');
+}
+
+function addToWatchlist(sym){
+  if(!state.watchlist.includes(sym)) state.watchlist.push(sym);
+  saveState(); renderAddInstrument(); addNotification('Watchlist',sym+' aggiunto','info');
+}
+
+function setupAddInstrument(){
+  document.getElementById('add-inst-search')?.addEventListener('input',renderAddInstrument);
+  const mo=document.getElementById('modal-add-instrument');
+  if(mo) new MutationObserver(()=>{if(mo.classList.contains('open'))renderAddInstrument();}).observe(mo,{attributes:true,attributeFilter:['class']});
+}
+
+function setup2FAInputs(){
+  const inputs=document.querySelectorAll('.code-inputs input');
+  inputs.forEach((inp,i)=>{
+    inp.addEventListener('input',()=>{if(inp.value.length===1&&inputs[i+1])inputs[i+1].focus();});
+    inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&inputs[i-1])inputs[i-1].focus();});
+  });
+}
+
+function setupNotifBell(){
+  const btn=document.getElementById('btn-notifications');
+  const dd=document.getElementById('notif-dropdown');
+  btn?.addEventListener('click',e=>{
+    e.stopPropagation();
+    dd?.classList.toggle('open');
+  });
+  if(!document.getElementById('notif-see-all')){
+    const foot=document.createElement('div');
+    foot.className='notif-panel-foot';
+    foot.innerHTML='<button class="btn btn-outline btn-sm btn-block" id="notif-see-all">Vedi tutte le notifiche</button>';
+    document.getElementById('notif-dropdown')?.appendChild(foot);
+    document.getElementById('notif-see-all')?.addEventListener('click',()=>{
+      document.getElementById('notif-dropdown')?.classList.remove('open');
+      document.getElementById('notif-panel')?.classList.add('open');
+    });
+  }
+}
+
+// Patch initChart to call RSI
+const _origInitChart=initChart;
+initChart=function(){
+  _origInitChart();
+  if(showRSI) setTimeout(renderRSI,50);
+};
+
+function init(){
+  try{
+    initPrices();
+    setupAuth(); setupEvents(); setup2FAInputs(); setupAddInstrument(); setupNotifBell();
+  }catch(e){console.error('Init error:',e);}
+  setTimeout(()=>{
+    const splash=document.getElementById('splash');
+    const auth=document.getElementById('auth-screen');
+    if(splash) splash.classList.add('out');
+    try{
+      if(state.loggedIn){if(auth) auth.classList.add('hidden');enterApp();}
+      else{if(auth) auth.classList.remove('hidden');}
+    }catch(e){
+      console.error('Enter error:',e);
+      if(auth) auth.classList.remove('hidden');
+    }
+  },2400);
+  fetchPrices().catch(()=>{});
+  setInterval(fetchPrices,15000);
+  setInterval(()=>{try{INSTRUMENTS.forEach(i=>microTick(i.sym));updateAccount();if(state.currentView==='trading'){renderOrderPanel();genDOM(selectedSymbol);}}catch(e){}},800);
+}
+
+init();
+</script>
+</body>
+</html>
